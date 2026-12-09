@@ -1,0 +1,31 @@
+\singlespacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlist{itemsep=0pt,topsep=2pt}
+\numberwithin{equation}{chapter}
+\captionsetup{font={small,it},labelsep=space}
+\hypersetup{hidelinks}
+
+% --- Format judul bab / subbab ---
+\titleformat{\chapter}[display]{\normalfont\bfseries\centering\normalsize}
+  {BAB \thechapter}{0pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{12pt}{24pt}
+\titleformat{\section}{\normalfont\bfseries\normalsize}{\thesection}{0.6em}{\MakeUppercase}
+\titleformat{\subsection}{\normalfont\bfseries\normalsize}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{18pt}{14pt}
+\titlespacing*{\subsection}{0pt}{14pt}{10pt}
+
+% --- Pustaka: label daftar "1." (sesuai template), sitasi tetap [n]
+\makeatletter
+\renewcommand{\@biblabel}[1]{#1.}
+% --- Persamaan: nomor rata kanan, tebal, berbentuk (Persamaan 3.1)
+\def\tagform@#1{\maketag@@@{\bfseries(Persamaan\ #1)\@@italiccorr}}
+\makeatother
+\setlength{\mathindent}{1cm}
+
+% --- Tanpa pemenggalan kata di ujung baris
+% (\emergencystretch membagi sisa ruang ke spasi antarkata agar baris tidak melewati margin)
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\tolerance=3000
+\emergencystretch=3em

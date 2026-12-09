@@ -1,0 +1,1280 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.6)  7 DEC 2026 14:30
+entering extended mode
+ restricted \write18 enabled.
+ %&-line parsing enabled.
+**main.tex
+(./main.tex
+LaTeX2e <2026-11-01>
+L3 programming layer <2026-11-26>
+(c:/texlive/2026/texmf-dist/tex/latex/base/report.cls
+Document Class: report 2026-06-04 v1.4n Standard LaTeX document class
+(c:/texlive/2026/texmf-dist/tex/latex/base/size12.clo
+File: size12.clo 2026-06-04 v1.4n Standard LaTeX file (size option)
+)
+\c@part=\count276
+\c@chapter=\count277
+\c@section=\count278
+\c@subsection=\count279
+\c@subsubsection=\count280
+\c@paragraph=\count281
+\c@subparagraph=\count282
+\c@figure=\count283
+\c@table=\count284
+\abovecaptionskip=\skip50
+\belowcaptionskip=\skip51
+\bibindent=\dimen150
+)
+(./preamble/packages.tex
+(c:/texlive/2026/texmf-dist/tex/latex/base/inputenc.sty
+Package: inputenc 2024/02/08 v1.3d Input encoding file
+\inpenc@prehook=\toks17
+\inpenc@posthook=\toks18
+)
+(c:/texlive/2026/texmf-dist/tex/latex/base/fontenc.sty
+Package: fontenc 2026-07-31 v2.2a Standard LaTeX package
+)
+(c:/texlive/2026/texmf-dist/tex/latex/psnfss/mathptmx.sty
+Package: mathptmx 2020/03/25 PSNFSS-v9.3 Times w/ Math, improved (SPQR, WaS) 
+LaTeX Font Info:    Redeclaring symbol font `operators' on input line 28.
+LaTeX Font Info:    Overwriting symbol font `operators' in version `normal'
+(Font)                  OT1/cmr/m/n --> OT1/ztmcm/m/n on input line 28.
+LaTeX Font Info:    Overwriting symbol font `operators' in version `bold'
+(Font)                  OT1/cmr/bx/n --> OT1/ztmcm/m/n on input line 28.
+LaTeX Font Info:    Redeclaring symbol font `letters' on input line 29.
+LaTeX Font Info:    Overwriting symbol font `letters' in version `normal'
+(Font)                  OML/cmm/m/it --> OML/ztmcm/m/it on input line 29.
+LaTeX Font Info:    Overwriting symbol font `letters' in version `bold'
+(Font)                  OML/cmm/b/it --> OML/ztmcm/m/it on input line 29.
+LaTeX Font Info:    Redeclaring symbol font `symbols' on input line 30.
+LaTeX Font Info:    Overwriting symbol font `symbols' in version `normal'
+(Font)                  OMS/cmsy/m/n --> OMS/ztmcm/m/n on input line 30.
+LaTeX Font Info:    Overwriting symbol font `symbols' in version `bold'
+(Font)                  OMS/cmsy/b/n --> OMS/ztmcm/m/n on input line 30.
+LaTeX Font Info:    Redeclaring symbol font `largesymbols' on input line 31.
+LaTeX Font Info:    Overwriting symbol font `largesymbols' in version `normal'
+(Font)                  OMX/cmex/m/n --> OMX/ztmcm/m/n on input line 31.
+LaTeX Font Info:    Overwriting symbol font `largesymbols' in version `bold'
+(Font)                  OMX/cmex/m/n --> OMX/ztmcm/m/n on input line 31.
+\symbold=\mathgroup4
+\symitalic=\mathgroup5
+LaTeX Font Info:    Redeclaring math alphabet \mathbf on input line 34.
+LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `normal'
+(Font)                  OT1/cmr/bx/n --> OT1/ptm/bx/n on input line 34.
+LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `bold'
+(Font)                  OT1/cmr/bx/n --> OT1/ptm/bx/n on input line 34.
+LaTeX Font Info:    Redeclaring math alphabet \mathit on input line 35.
+LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `normal'
+(Font)                  OT1/cmr/m/it --> OT1/ptm/m/it on input line 35.
+LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `bold'
+(Font)                  OT1/cmr/bx/it --> OT1/ptm/m/it on input line 35.
+LaTeX Info: Redefining \hbar on input line 50.
+)
+(c:/texlive/2026/texmf-dist/tex/generic/babel/babel.sty
+Package: babel 2026/11/10 v26.16 The multilingual framework for LuaLaTeX, pdfLa
+TeX and XeLaTeX
+\babel@savecnt=\count285
+LaTeX Encoding Info:    Redeclaring text command \ij (encoding OT1) on input li
+ne 2100.
+LaTeX Encoding Info:    Redeclaring text command \IJ (encoding OT1) on input li
+ne 2102.
+LaTeX Encoding Info:    Redeclaring text command \ij (encoding T1) on input lin
+e 2104.
+LaTeX Encoding Info:    Redeclaring text command \IJ (encoding T1) on input lin
+e 2105.
+LaTeX Encoding Info:    Ignoring declaration for text command \ij (encoding ?) 
+on input line 2106.
+LaTeX Encoding Info:    Ignoring declaration for text command \IJ (encoding ?) 
+on input line 2108.
+LaTeX Encoding Info:    Ignoring declaration for text command \SS (encoding ?) 
+on input line 2133.
+\U@D=\dimen151
+\l@unhyphenated=\language91
+
+(c:/texlive/2026/texmf-dist/tex/generic/babel/txtbabel.def)
+\bbl@readstream=\read2
+\bbl@dirlevel=\count286
+
+(c:/texlive/2026/texmf-dist/tex/generic/babel/locale/id/babel-indonesian.tex)
+Package babel Info: Importing font and identification data for 'indonesian'
+(babel)             from babel-id.ini. Reported on input line 4485.
+
+(c:/texlive/2026/texmf-dist/tex/generic/babel-indonesian/indonesian.ldf
+Language: indonesian 2025/06/01 v1.0n Bahasa Indonesia support from the babel s
+ystem
+))
+(c:/texlive/2026/texmf-dist/tex/latex/geometry/geometry.sty
+Package: geometry 2026/11/24 v6.3a Page Geometry
+
+(c:/texlive/2026/texmf-dist/tex/latex/graphics/keyval.sty
+Package: keyval 2026-06-01 v1.15 key=value parser (DPC)
+\KV@toks@=\toks19
+)
+(c:/texlive/2026/texmf-dist/tex/generic/iftex/ifvtex.sty
+Package: ifvtex 2026/10/27 v1.7 ifvtex compatibility package
+
+(c:/texlive/2026/texmf-dist/tex/generic/iftex/iftex.sty
+Package: iftex 2026/11/17 v1.0h TeX engine tests
+))
+\Gm@cnth=\count287
+\Gm@cntv=\count288
+\c@Gm@tempcnt=\count289
+\Gm@bindingoffset=\dimen152
+\Gm@wd@mp=\dimen153
+\Gm@odd@mp=\dimen154
+\Gm@even@mp=\dimen155
+\Gm@layoutwidth=\dimen156
+\Gm@layoutheight=\dimen157
+\Gm@layouthoffset=\dimen158
+\Gm@layoutvoffset=\dimen159
+\Gm@dimlist=\toks20
+)
+(c:/texlive/2026/texmf-dist/tex/latex/amsmath/amsmath.sty
+Package: amsmath 2026-08-26 v2.18e AMS math features
+\@mathmargin=\skip52
+
+For additional information on amsmath, use the `?' option.
+(c:/texlive/2026/texmf-dist/tex/latex/amsmath/amstext.sty
+Package: amstext 2026/06/26 v2.01 AMS text
+
+(c:/texlive/2026/texmf-dist/tex/latex/amsmath/amsgen.sty
+File: amsgen.sty 1999/11/30 v2.0 generic functions
+\@emptytoks=\toks21
+\ex@=\dimen160
+))
+(c:/texlive/2026/texmf-dist/tex/latex/amsmath/amsbsy.sty
+Package: amsbsy 1999/11/29 v1.2d Bold Symbols
+\pmbraise@=\dimen161
+)
+(c:/texlive/2026/texmf-dist/tex/latex/amsmath/amsopn.sty
+Package: amsopn 2022/04/08 v2.04 operator names
+)
+\inf@bad=\count290
+LaTeX Info: Redefining \frac on input line 233.
+\uproot@=\count291
+\leftroot@=\count292
+LaTeX Info: Redefining \overline on input line 370.
+LaTeX Info: Redefining \colon on input line 381.
+\classnum@=\count293
+\DOTSCASE@=\count294
+LaTeX Info: Redefining \ldots on input line 467.
+LaTeX Info: Redefining \dots on input line 470.
+LaTeX Info: Redefining \cdots on input line 591.
+\Mathstrutbox@=\box53
+\strutbox@=\box54
+LaTeX Info: Redefining \big on input line 693.
+LaTeX Info: Redefining \Big on input line 694.
+LaTeX Info: Redefining \bigg on input line 695.
+LaTeX Info: Redefining \Bigg on input line 696.
+\big@size=\dimen162
+LaTeX Font Info:    Redeclaring font encoding OML on input line 714.
+LaTeX Font Info:    Redeclaring font encoding OMS on input line 715.
+\macc@depth=\count295
+LaTeX Info: Redefining \bmod on input line 876.
+LaTeX Info: Redefining \pmod on input line 881.
+LaTeX Info: Redefining \smash on input line 911.
+LaTeX Info: Redefining \relbar on input line 941.
+LaTeX Info: Redefining \Relbar on input line 942.
+\c@MaxMatrixCols=\count296
+\dotsspace@=\muskip17
+\c@parentequation=\count297
+\dspbrk@lvl=\count298
+\tag@help=\toks22
+\row@=\count299
+\column@=\count300
+\maxfields@=\count301
+\andhelp@=\toks23
+\eqnshift@=\dimen163
+\alignsep@=\dimen164
+\tagshift@=\dimen165
+\tagwidth@=\dimen166
+\totwidth@=\dimen167
+\lineht@=\dimen168
+\@envbody=\toks24
+\multlinegap=\skip53
+\multlinetaggap=\skip54
+\mathdisplay@stack=\toks25
+LaTeX Info: Redefining \[ on input line 2937.
+LaTeX Info: Redefining \] on input line 2938.
+)
+(c:/texlive/2026/texmf-dist/tex/latex/amsfonts/amssymb.sty
+Package: amssymb 2013/01/14 v3.01 AMS font symbols
+
+(c:/texlive/2026/texmf-dist/tex/latex/amsfonts/amsfonts.sty
+Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
+\symAMSa=\mathgroup6
+\symAMSb=\mathgroup7
+LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
+(Font)                  U/euf/m/n --> U/euf/b/n on input line 106.
+))
+(c:/texlive/2026/texmf-dist/tex/latex/graphics/graphicx.sty
+Package: graphicx 2026-06-26 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
+
+(c:/texlive/2026/texmf-dist/tex/latex/graphics/graphics.sty
+Package: graphics 2026-05-17 v1.4h Standard LaTeX Graphics (DPC,SPQR)
+
+(c:/texlive/2026/texmf-dist/tex/latex/graphics/trig.sty
+Package: trig 2023/12/02 v1.11 sin cos tan (DPC)
+)
+(c:/texlive/2026/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
+File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
+)
+Package graphics Info: Driver file: pdftex.def on input line 106.
+
+(c:/texlive/2026/texmf-dist/tex/latex/graphics-def/pdftex.def
+File: pdftex.def 2025/09/29 v1.2d Graphics/color driver for pdftex
+))
+\Gin@req@height=\dimen169
+\Gin@req@width=\dimen170
+)
+(c:/texlive/2026/texmf-dist/tex/latex/booktabs/booktabs.sty
+Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
+\heavyrulewidth=\dimen171
+\lightrulewidth=\dimen172
+\cmidrulewidth=\dimen173
+\belowrulesep=\dimen174
+\belowbottomsep=\dimen175
+\aboverulesep=\dimen176
+\abovetopsep=\dimen177
+\cmidrulesep=\dimen178
+\cmidrulekern=\dimen179
+\defaultaddspace=\dimen180
+\@cmidla=\count302
+\@cmidlb=\count303
+\@aboverulesep=\dimen181
+\@belowrulesep=\dimen182
+\@thisruleclass=\count304
+\@lastruleclass=\count305
+\@thisrulewidth=\dimen183
+)
+(c:/texlive/2026/texmf-dist/tex/latex/tools/array.sty
+Package: array 2026/06/26 v2.7b Tabular extension package (FMi)
+\col@sep=\dimen184
+\ar@mcellbox=\box55
+\extrarowheight=\dimen185
+\NC@list=\toks26
+\extratabsurround=\skip55
+\backup@length=\skip56
+\ar@cellbox=\box56
+)
+(c:/texlive/2026/texmf-dist/tex/latex/multirow/multirow.sty
+Package: multirow 2024/11/12 v2.9 Span multiple rows of a table
+\multirow@colwidth=\skip57
+\multirow@cntb=\count306
+\multirow@dima=\skip58
+\bigstrutjot=\dimen186
+)
+(c:/texlive/2026/texmf-dist/tex/latex/colortbl/colortbl.sty
+Package: colortbl 2026/05/01 v1.0l Color table columns (DPC)
+
+(c:/texlive/2026/texmf-dist/tex/latex/graphics/color.sty
+Package: color 2026-05-17 v1.3f Standard LaTeX Color (DPC)
+
+(c:/texlive/2026/texmf-dist/tex/latex/graphics-cfg/color.cfg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package color Info: Driver file: pdftex.def on input line 149.
+
+(c:/texlive/2026/texmf-dist/tex/latex/graphics/mathcolor.ltx))
+new hooks used!!
+\minrowclearance=\skip59
+\rownum=\count307
+) (c:/texlive/2026/texmf-dist/tex/latex/xcolor/xcolor.sty
+Package: xcolor 2024/09/29 v3.02 LaTeX color extensions (UK)
+
+(c:/texlive/2026/texmf-dist/tex/latex/graphics-cfg/color.cfg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package xcolor Info: Driver file: pdftex.def on input line 274.
+LaTeX Info: Redefining \color on input line 762.
+
+(c:/texlive/2026/texmf-dist/tex/latex/graphics/mathcolor.ltx)
+Package xcolor Info: Model `cmy' substituted by `cmy0' on input line 1349.
+Package xcolor Info: Model `hsb' substituted by `rgb' on input line 1353.
+Package xcolor Info: Model `RGB' extended on input line 1365.
+Package xcolor Info: Model `HTML' substituted by `rgb' on input line 1367.
+Package xcolor Info: Model `Hsb' substituted by `hsb' on input line 1368.
+Package xcolor Info: Model `tHsb' substituted by `hsb' on input line 1369.
+Package xcolor Info: Model `HSB' substituted by `hsb' on input line 1370.
+Package xcolor Info: Model `Gray' substituted by `gray' on input line 1371.
+Package xcolor Info: Model `wave' substituted by `hsb' on input line 1372.
+)
+(c:/texlive/2026/texmf-dist/tex/latex/setspace/setspace.sty
+Package: setspace 2022/12/04 v6.7b set line spacing
+)
+(c:/texlive/2026/texmf-dist/tex/latex/titlesec/titlesec.sty
+Package: titlesec 2025/01/04 v2.17 Sectioning titles
+\ttl@box=\box57
+\beforetitleunit=\skip60
+\aftertitleunit=\skip61
+\ttl@plus=\dimen187
+\ttl@minus=\dimen188
+\ttl@toksa=\toks27
+\titlewidth=\dimen189
+\titlewidthlast=\dimen190
+\titlewidthfirst=\dimen191
+)
+(c:/texlive/2026/texmf-dist/tex/latex/enumitem/enumitem.sty
+Package: enumitem 2025/02/06 v3.11 Customized lists
+\labelindent=\skip62
+\enit@outerparindent=\dimen192
+\enit@toks=\toks28
+\enit@inbox=\box58
+\enit@count@id=\count308
+\enitdp@description=\count309
+)
+(c:/texlive/2026/texmf-dist/tex/latex/caption/caption.sty
+Package: caption 2023/08/05 v3.6o Customizing captions (AR)
+
+(c:/texlive/2026/texmf-dist/tex/latex/caption/caption3.sty
+Package: caption3 2023/07/31 v2.4d caption3 kernel (AR)
+\caption@tempdima=\dimen193
+\captionmargin=\dimen194
+\caption@leftmargin=\dimen195
+\caption@rightmargin=\dimen196
+\caption@width=\dimen197
+\caption@indent=\dimen198
+\caption@parindent=\dimen199
+\caption@hangindent=\dimen256
+Package caption Info: Standard document class detected.
+)
+\c@caption@flags=\count310
+\c@continuedfloat=\count311
+)
+(c:/texlive/2026/texmf-dist/tex/latex/psnfss/pifont.sty
+Package: pifont 2020/03/25 PSNFSS-v9.3 Pi font support (SPQR) 
+LaTeX Font Info:    Trying to load font information for U+pzd on input line 63.
+
+
+(c:/texlive/2026/texmf-dist/tex/latex/psnfss/upzd.fd
+File: upzd.fd 2001/06/04 font definitions for U/pzd.
+)
+LaTeX Font Info:    Trying to load font information for U+psy on input line 64.
+
+
+(c:/texlive/2026/texmf-dist/tex/latex/psnfss/upsy.fd
+File: upsy.fd 2001/06/04 font definitions for U/psy.
+))
+(c:/texlive/2026/texmf-dist/tex/latex/base/textcomp.sty
+Package: textcomp 2024/04/24 v2.1b Standard LaTeX package
+)
+(c:/texlive/2026/texmf-dist/tex/latex/tools/indentfirst.sty
+Package: indentfirst 2023/07/02 v1.03 Indent first paragraph (DPC)
+))
+(c:/texlive/2026/texmf-dist/tex/latex/hyperref/hyperref.sty
+Package: hyperref 2026-12-01 v7.01u Hypertext links for LaTeX
+
+(c:/texlive/2026/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty
+Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
+)
+(c:/texlive/2026/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty
+Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
+)
+(c:/texlive/2026/texmf-dist/tex/generic/pdfescape/pdfescape.sty
+Package: pdfescape 2019/12/09 v1.15 Implements pdfTeX's escape features (HO)
+
+(c:/texlive/2026/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
+Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
+)
+(c:/texlive/2026/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+Package: pdftexcmds 2026-10-28 v0.34 Utility functions of pdfTeX for LuaTeX (HO
+)
+
+(c:/texlive/2026/texmf-dist/tex/generic/infwarerr/infwarerr.sty
+Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
+)
+Package pdftexcmds Info: \pdf@primitive is available.
+Package pdftexcmds Info: \pdf@ifprimitive is available.
+Package pdftexcmds Info: \pdfdraftmode found.
+))
+(c:/texlive/2026/texmf-dist/tex/latex/hycolor/hycolor.sty
+Package: hycolor 2020-01-27 v1.10 Color options for hyperref/bookmark (HO)
+)
+(c:/texlive/2026/texmf-dist/tex/latex/nameref/nameref.sty
+Package: nameref 2026-11-03 v2.60 Cross-referencing by name of section
+
+(c:/texlive/2026/texmf-dist/tex/latex/refcount/refcount.sty
+Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
+)
+(c:/texlive/2026/texmf-dist/tex/generic/gettitlestring/gettitlestring.sty
+Package: gettitlestring 2026/10/27 v1.6a Cleanup title references (HO)
+
+(c:/texlive/2026/texmf-dist/tex/latex/kvoptions/kvoptions.sty
+Package: kvoptions 2026-10-27 v3.17 Key value format for package options (HO)
+))
+\c@section@level=\count312
+)
+(c:/texlive/2026/texmf-dist/tex/latex/etoolbox/etoolbox.sty
+Package: etoolbox 2025/10/02 v2.5m e-TeX tools for LaTeX (JAW)
+\etb@tempcnta=\count313
+)
+(c:/texlive/2026/texmf-dist/tex/generic/stringenc/stringenc.sty
+Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO
+)
+)
+\@linkdim=\dimen257
+\Hy@linkcounter=\count314
+\Hy@pagecounter=\count315
+
+(c:/texlive/2026/texmf-dist/tex/latex/hyperref/pd1enc.def
+File: pd1enc.def 2026-12-01 v7.01u Hyperref: PDFDocEncoding definition (HO)
+Now handling font encoding PD1 ...
+... no UTF-8 mapping file for font encoding PD1
+)
+(c:/texlive/2026/texmf-dist/tex/generic/intcalc/intcalc.sty
+Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
+)
+\Hy@SavedSpaceFactor=\count316
+
+(c:/texlive/2026/texmf-dist/tex/latex/hyperref/puenc.def
+File: puenc.def 2026-12-01 v7.01u Hyperref: PDF Unicode definition (HO)
+Now handling font encoding PU ...
+... no UTF-8 mapping file for font encoding PU
+)
+Package hyperref Info: Hyper figures OFF on input line 4198.
+Package hyperref Info: Link nesting OFF on input line 4203.
+Package hyperref Info: Hyper index ON on input line 4206.
+Package hyperref Info: Plain pages OFF on input line 4213.
+Package hyperref Info: Backreferencing OFF on input line 4218.
+Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
+Package hyperref Info: Bookmarks ON on input line 4465.
+\c@Hy@tempcnt=\count317
+
+(c:/texlive/2026/texmf-dist/tex/latex/url/url.sty
+\Urlmuskip=\muskip18
+Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
+)
+LaTeX Info: Redefining \url on input line 4807.
+\XeTeXLinkMargin=\dimen258
+
+(c:/texlive/2026/texmf-dist/tex/generic/bitset/bitset.sty
+Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
+
+(c:/texlive/2026/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty
+Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
+)
+))
+\Fld@menulength=\count318
+\Field@Width=\dimen259
+\Fld@charsize=\dimen260
+Package hyperref Info: Hyper figures OFF on input line 6093.
+Package hyperref Info: Link nesting OFF on input line 6098.
+Package hyperref Info: Hyper index ON on input line 6101.
+Package hyperref Info: backreferencing OFF on input line 6108.
+Package hyperref Info: Link coloring OFF on input line 6113.
+Package hyperref Info: Link coloring with OCG OFF on input line 6118.
+Package hyperref Info: PDF/A mode OFF on input line 6123.
+\Hy@abspage=\count319
+\c@Item=\count320
+\c@Hfootnote=\count321
+)
+Package hyperref Info: Driver (autodetected): hpdftex.
+
+(c:/texlive/2026/texmf-dist/tex/latex/hyperref/hpdftex.def
+File: hpdftex.def 2026-12-01 v7.01u Hyperref driver for pdfTeX
+\Fld@listcount=\count322
+\c@bookmark@seq@number=\count323
+
+(c:/texlive/2026/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+Package: rerunfilecheck 2025-06-21 v1.11 Rerun checks for auxiliary files (HO)
+
+(c:/texlive/2026/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty
+Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
+)
+Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
+84.
+)
+\Hy@SectionHShift=\skip63
+)
+(./preamble/settings.tex) (./preamble/commands.tex)
+LaTeX Font Info:    Trying to load font information for T1+ptm on input line 9.
+
+
+(c:/texlive/2026/texmf-dist/tex/latex/psnfss/t1ptm.fd
+File: t1ptm.fd 2001/06/04 font definitions for T1/ptm.
+)
+(c:/texlive/2026/texmf-dist/tex/latex/l3kernel/l3backend-pdftex.def
+File: l3backend-pdftex.def 2026-11-26 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count324
+)
+(C:\Users\harit\AppData\Local\Temp\uji_latex/main.aux)
+\openout1 = `main.aux'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+*geometry* verbose mode - [ preamble ] result:
+* driver: pdftex
+* paper: a4paper
+* layout: <same size as paper>
+* layoutoffset:(h,v)=(0.0pt,0.0pt)
+* modes: 
+* h-part:(L,W,R)=(72.2698pt, 452.96826pt, 72.2698pt)
+* v-part:(T,H,B)=(72.2698pt, 700.50723pt, 72.2698pt)
+* \paperwidth=597.50787pt
+* \paperheight=845.04684pt
+* \textwidth=452.96826pt
+* \textheight=700.50723pt
+* \oddsidemargin=-0.00018pt
+* \evensidemargin=-0.00018pt
+* \topmargin=-37.00018pt
+* \headheight=12.0pt
+* \headsep=25.0pt
+* \topskip=12.0pt
+* \footskip=30.0pt
+* \marginparwidth=35.0pt
+* \marginparsep=10.0pt
+* \columnsep=10.0pt
+* \skip\footins=10.8pt plus 4.0pt minus 2.0pt
+* \hoffset=0.0pt
+* \voffset=0.0pt
+* \mag=1000
+* \@twocolumnfalse
+* \@twosidefalse
+* \@mparswitchfalse
+* \@reversemarginfalse
+* (1in=72.27pt=25.4mm, 1cm=28.453pt)
+
+(c:/texlive/2026/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+\scratchcounter=\count325
+\scratchdimen=\dimen261
+\scratchbox=\box59
+\nofMPsegments=\count326
+\nofMParguments=\count327
+\everyMPshowfont=\toks29
+\MPscratchCnt=\count328
+\MPscratchDim=\dimen262
+\MPnumerator=\count329
+\makeMPintoPDFobject=\count330
+\everyMPtoPDFconversion=\toks30
+) (c:/texlive/2026/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
+Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
+85.
+
+(c:/texlive/2026/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
+e
+))
+Package caption Info: Begin \AtBeginDocument code.
+Package caption Info: hyperref package is loaded.
+Package caption Info: End \AtBeginDocument code.
+Package hyperref Info: Link coloring OFF on input line 9.
+
+(C:\Users\harit\AppData\Local\Temp\uji_latex/main.out)
+(C:\Users\harit\AppData\Local\Temp\uji_latex/main.out)
+\@outlinefile=\write3
+\openout3 = `main.out'.
+
+Package babel Info: Main language set to 'indonesian'.
+ (./frontmatter/cover.tex
+<images/logo_pens.png, id=164, 240.9pt x 236.885pt>
+File: images/logo_pens.png Graphic file (type png)
+<use images/logo_pens.png>
+Package pdftex.def Info: images/logo_pens.png  used on input line 7.
+(pdftex.def)             Requested size: 69.44383pt x 68.28644pt.
+LaTeX Font Info:    Trying to load font information for OT1+ztmcm on input line
+ 8.
+(c:/texlive/2026/texmf-dist/tex/latex/psnfss/ot1ztmcm.fd
+File: ot1ztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OT1/ztmcm.
+)
+LaTeX Font Info:    Trying to load font information for OML+ztmcm on input line
+ 8.
+
+(c:/texlive/2026/texmf-dist/tex/latex/psnfss/omlztmcm.fd
+File: omlztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OML/ztmcm.
+)
+LaTeX Font Info:    Trying to load font information for OMS+ztmcm on input line
+ 8.
+
+(c:/texlive/2026/texmf-dist/tex/latex/psnfss/omsztmcm.fd
+File: omsztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OMS/ztmcm.
+)
+LaTeX Font Info:    Trying to load font information for OMX+ztmcm on input line
+ 8.
+
+(c:/texlive/2026/texmf-dist/tex/latex/psnfss/omxztmcm.fd
+File: omxztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OMX/ztmcm.
+)
+LaTeX Font Info:    Trying to load font information for OT1+ptm on input line 8
+.
+
+(c:/texlive/2026/texmf-dist/tex/latex/psnfss/ot1ptm.fd
+File: ot1ptm.fd 2001/06/04 font definitions for OT1/ptm.
+)
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <14.4> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 8.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <10.95> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 8.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <8> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 8.
+ [1
+
+{c:/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{c:/texlive/2026/
+texmf-dist/fonts/enc/dvips/base/8r.enc} <./images/logo_pens.png (PNG copy)>]) (
+./chapters/bab1.tex
+Bab 1.
+
+Underfull \hbox (badness 1728) in paragraph at lines 4--5
+\T1/ptm/m/n/12 me-me-gang ben-da, meng-gu-nak-an alat mak-an, mem-bu-ka pin-tu,
+ dan me-nu-lis, se-hing-ga
+ []
+
+
+pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.10 B
+      erdasarkan permasalahan tersebut, proyek akhir ini mengembangkan siste...
+[1
+
+]
+Underfull \hbox (badness 2707) in paragraph at lines 10--11
+\T1/ptm/m/n/12 RGB-D, \T1/ptm/m/it/12 affordance-based action plan-ning\T1/ptm/
+m/n/12 , dan \T1/ptm/m/it/12 Re-in-for-ce-ment Le-ar-ning\T1/ptm/m/n/12 . Pe-ne
+-li-ti-an
+ []
+
+
+Underfull \hbox (badness 1946) in paragraph at lines 10--11
+\T1/ptm/m/n/12 ini meng-gu-nak-an ob-jek ba-lok se-ba-gai ob-jek uji ka-re-na m
+e-mi-li-ki ge-o-me-tri se-der-ha-na
+ []
+
+
+Underfull \hbox (badness 1142) in paragraph at lines 19--20
+[]\T1/ptm/m/n/12 Bagaimana me-ran-cang me-ka-nis-me affordance-based action pla
+n-ning yang mam-pu
+ []
+
+[2]
+Underfull \hbox (badness 1210) in paragraph at lines 29--30
+[]\T1/ptm/m/n/12 Lingkungan pe-ngu-ji-an di-la-kuk-an pa-da kon-di-si ter-kon-t
+rol (\T1/ptm/m/it/12 con-tro-lled en-vi-ro-nment\T1/ptm/m/n/12 )
+ []
+
+
+Underfull \hbox (badness 2269) in paragraph at lines 43--44
+\T1/ptm/m/n/12 ge-rak-an ma-ni-pu-la-si pa-da Ro-bot Hand se-su-ai urut-an ak-s
+i yang di-ten-tuk-an oleh
+ []
+
+[3]
+Underfull \hbox (badness 2080) in paragraph at lines 47--49
+[]\T1/ptm/m/n/12 Penelitian ini di-ha-rapk-an da-pat mem-be-rik-an man-fa-at ba
+-gi pe-ngem-bang-an il-mu
+ []
+
+
+Underfull \hbox (badness 2057) in paragraph at lines 54--55
+\T1/ptm/m/n/12 ro-bot la-yan-an (\T1/ptm/m/it/12 se-rvi-ce ro-bot\T1/ptm/m/n/12
+ ), ro-bot in-dus-tri, ma-u-pun ro-bot ko-la-bo-ra-tif (\T1/ptm/m/it/12 co-bot\
+T1/ptm/m/n/12 )
+ []
+
+
+Underfull \hbox (badness 1132) in paragraph at lines 61--61
+ \T1/ptm/m/n/12 pe-ngem-bang-an sis-tem \T1/ptm/m/it/12 Cog-ni-ti-ve Ro-bo-tic 
+Hand \T1/ptm/m/n/12 un-tuk tu-gas \T1/ptm/m/it/12 in-hand
+ []
+
+
+Underfull \hbox (badness 2020) in paragraph at lines 61--61
+ \T1/ptm/m/n/12 ma-ni-pu-la-si. Se-la-in itu, bab ini me-mu-at per-ma-sa-lah-an
+ pe-ne-li-ti-an,
+ []
+
+[4]
+Underfull \hbox (badness 1014) in paragraph at lines 63--63
+ \T1/ptm/m/it/12 Re-in-for-ce-ment Le-ar-ning\T1/ptm/m/n/12 , \T1/ptm/m/it/12 I
+mi-ta-tion Le-ar-ning\T1/ptm/m/n/12 , ser-ta se-gmen-ta-si ob-jek
+ []
+
+
+Underfull \hbox (badness 3343) in paragraph at lines 63--63
+ \T1/ptm/m/n/12 penelitian-penelitian ter-da-hu-lu yang re-lev-an un-tuk meng-i
+-den-ti-fi-ka-si
+ []
+
+
+Underfull \hbox (badness 1527) in paragraph at lines 65--65
+ \T1/ptm/m/n/12 in-te-gra-si \T1/ptm/m/it/12 ro-bo-tic hand \T1/ptm/m/n/12 de-n
+gan ka-me-ra RGB-D, per-an-cang-an sis-tem
+ []
+
+
+Underfull \hbox (badness 5008) in paragraph at lines 67--67
+ []\T1/ptm/m/n/12 Bab ini mem-ba-has im-ple-men-ta-si sis-tem ser-ta pe-lak-sa-
+na-an
+ []
+
+
+Underfull \hbox (badness 1527) in paragraph at lines 67--67
+ \T1/ptm/m/n/12 eks-pe-ri-men un-tuk meng-e-va-lu-a-si ke-mam-pu-an ma-ni-pu-la
+-si ob-jek pa-da
+ []
+
+
+Underfull \hbox (badness 1902) in paragraph at lines 69--69
+ []\T1/ptm/m/n/12 Bab ini ber-i-si ke-sim-pul-an yang di-pe-ro-leh ber-da-sark-
+an ha-sil
+ []
+
+
+Underfull \hbox (badness 1946) in paragraph at lines 69--69
+ \T1/ptm/m/n/12 se-lan-jut-nya gu-na me-ning-katk-an ke-mam-pu-an ma-ni-pu-la-s
+i ob-jek pa-da
+ []
+
+
+Underfull \hbox (badness 1072) in paragraph at lines 69--69
+ \T1/ptm/m/it/12 Cog-ni-ti-ve Ro-bo-tic Hand \T1/ptm/m/n/12 ser-ta men-du-kung 
+pe-ne-ra-pan-nya pa-da tu-gas
+ []
+
+) (./chapters/bab2.tex [5]
+Bab 2.
+
+Underfull \hbox (badness 1264) in paragraph at lines 7--8
+\T1/ptm/m/n/12 ter-da-hu-lu yang ber-ka-it-an de-ngan cog-ni-ti-ve ro-bo-tic ha
+nd, in-hand ma-ni-pu-la-tion, sis-tem
+ []
+
+
+Underfull \hbox (badness 1137) in paragraph at lines 7--8
+\T1/ptm/m/n/12 per-se-psi ber-ba-sis RGB-D, affordance-based ma-ni-pu-la-tion, 
+dan Re-in-for-ce-ment Le-ar-ning.
+ []
+
+
+Underfull \hbox (badness 1117) in paragraph at lines 10--11
+\T1/ptm/m/n/12 ob-jek se-ca-ra aku-rat, me-nen-tuk-an stra-te-gi ma-ni-pu-la-si
+ yang se-su-ai, ser-ta meng-en-da-lik-an
+ []
+
+
+Underfull \hbox (badness 1194) in paragraph at lines 12--13
+\T1/ptm/m/n/12 ori-en-ta-si ob-jek ter-ha-dap sis-tem ko-o-rdi-nat ro-bot. In-f
+or-ma-si ter-se-but di-pe-ro-leh me-la-lui
+ []
+
+[6
+
+]
+Underfull \hbox (badness 1231) in paragraph at lines 14--15
+\T1/ptm/m/n/12 ma-ni-pu-la-si men-ja-di ku-rang eks-pli-sit se-hing-ga su-lit d
+i-pa-ha-mi ma-u-pun di-e-va-lu-a-si ke-ti-ka
+ []
+
+
+Underfull \hbox (badness 1067) in paragraph at lines 14--15
+\T1/ptm/m/n/12 su-a-tu me-ka-nis-me yang mam-pu me-nen-tuk-an ak-si ma-ni-pu-la
+-si apa yang ha-rus di-la-kuk-an
+ []
+
+
+Underfull \hbox (badness 1077) in paragraph at lines 18--19
+\T1/ptm/m/n/12 con-tro-ller) yang ber-tu-gas meng-ha-silk-an ge-rak-an ja-ri se
+-su-ai ak-si ma-ni-pu-la-si yang te-lah
+ []
+
+
+Underfull \hbox (badness 1558) in paragraph at lines 18--19
+\T1/ptm/m/n/12 di-ten-tuk-an oleh Affordance-Based Action Plan-ning. Ber-be-da 
+de-ngan action plan-ning
+ []
+
+
+Underfull \hbox (badness 1005) in paragraph at lines 20--21
+\T1/ptm/m/n/12 ha-sil pe-la-tih-an pa-da sis-tem nya-ta ma-sih meng-ha-da-pi be
+r-ba-gai tan-tang-an aki-bat ada-nya
+ []
+
+[7]
+<images/RobotHand.png, id=238, 526.96875pt x 586.19pt>
+File: images/RobotHand.png Graphic file (type png)
+<use images/RobotHand.png>
+Package pdftex.def Info: images/RobotHand.png  used on input line 30.
+(pdftex.def)             Requested size: 203.83434pt x 226.74377pt.
+
+Underfull \hbox (badness 1540) in paragraph at lines 34--35
+[]\T1/ptm/m/n/12 Cognitive Ro-bo-tic Hand me-ru-pak-an sis-tem ta-ngan ro-bot y
+ang di-ran-cang un-tuk
+ []
+
+[8 <./images/RobotHand.png>]
+Underfull \hbox (badness 3229) in paragraph at lines 40--41
+\T1/ptm/m/n/12 meng-am-bil dan me-min-dahk-an ob-jek, Cog-ni-ti-ve Ro-bo-tic Ha
+nd me-mi-li-ki ke-mam-pu-an
+ []
+
+<images/RGBD.png, id=248, 543.53062pt x 320.69812pt>
+File: images/RGBD.png Graphic file (type png)
+<use images/RGBD.png>
+Package pdftex.def Info: images/RGBD.png  used on input line 44.
+(pdftex.def)             Requested size: 271.7837pt x 160.36823pt.
+
+Underfull \hbox (badness 1953) in paragraph at lines 48--49
+[]\T1/ptm/m/n/12 RGB-D Vi-sion me-ru-pak-an tek-no-lo-gi per-se-psi vi-su-al ya
+ng mam-pu mem-pe-ro-leh
+ []
+
+
+Underfull \hbox (badness 1715) in paragraph at lines 50--51
+[]\T1/ptm/m/n/12 Secara umum, sis-tem RGB-D ter-di-ri atas sen-sor RGB dan sen-
+sor ke-da-lam-an.
+ []
+
+[9 <./images/RGBD.png>]
+Underfull \hbox (badness 1122) in paragraph at lines 54--55
+\T1/ptm/m/n/12 vi-su-al un-tuk men-du-kung pro-ses de-tek-si ob-jek, es-ti-ma-s
+i po-se ob-jek, ser-ta per-en-ca-na-an
+ []
+
+
+Underfull \hbox (badness 1527) in paragraph at lines 56--57
+\T1/ptm/m/n/12 se-hing-ga da-pat di-gu-nak-an se-ba-gai ump-an ba-lik (\T1/ptm/
+m/it/12 fe-e-dback\T1/ptm/m/n/12 ) da-lam pro-ses pe-ngen-da-li-an
+ []
+
+<images/Manipulation.png, id=261, 913.91437pt x 610.53094pt>
+File: images/Manipulation.png Graphic file (type png)
+<use images/Manipulation.png>
+Package pdftex.def Info: images/Manipulation.png  used on input line 60.
+(pdftex.def)             Requested size: 339.7262pt x 226.9456pt.
+[10 <./images/Manipulation.png>]
+Underfull \hbox (badness 1337) in paragraph at lines 72--73
+\T1/ptm/m/n/12 de-ngan je-las, ser-ta ori-en-ta-si yang mu-dah di-rep-re-sen-ta
+-sik-an da-lam ru-ang ti-ga di-men-si.
+ []
+
+[11]
+Underfull \hbox (badness 1259) in paragraph at lines 83--84
+\T1/ptm/m/n/12 se-te-lah ak-si di-la-kuk-an, mi-sal-nya per-u-bah-an po-si-si a
+tau ori-en-ta-si me-nu-ju kon-di-si yang
+ []
+
+
+Underfull \hbox (badness 1603) in paragraph at lines 85--86
+\T1/ptm/m/n/12 affo-rdan-ce da-lam ber-ba-gai tu-gas ma-ni-pu-la-si. In-te-gra-
+si an-ta-ra sis-tem per-se-psi vi-su-al,
+ []
+
+
+Underfull \hbox (badness 1571) in paragraph at lines 85--86
+\T1/ptm/m/n/12 rep-re-sen-ta-si affo-rdan-ce, dan al-go-ri-tma pem-be-la-jar-an
+ me-mung-kink-an ro-bot mem-pe-la-ja-ri
+ []
+
+
+Underfull \hbox (badness 1205) in paragraph at lines 87--88
+\T1/ptm/m/n/12 “a-hin et al. (2007) se-ba-gai lan-das-an da-lam pe-ngem-bang-an
+ Affordance-Based Action
+ []
+
+<images/ReinforcementLearning.png, id=285, 405.515pt x 350.30875pt>
+File: images/ReinforcementLearning.png Graphic file (type png)
+<use images/ReinforcementLearning.png>
+Package pdftex.def Info: images/ReinforcementLearning.png  used on input line 9
+1.
+(pdftex.def)             Requested size: 249.13391pt x 215.2221pt.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <6> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 92.
+[12]
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <12> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 101.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <9> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 101.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <7> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 101.
+LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 1
+06.
+ (c:/texlive/2026/texmf-dist/tex/latex/psnfss/ts1ptm.fd
+File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
+)
+Underfull \hbox (badness 10000) in paragraph at lines 113--114
+[]\T1/ptm/m/n/12 Dalam bi-dang ro-bo-ti-ka, Re-in-for-ce-ment Le-ar-ning ba-nya
+k di-gu-nak-an un-tuk
+ []
+
+
+Underfull \hbox (badness 2951) in paragraph at lines 113--114
+\T1/ptm/m/n/12 me-nye-le-sa-ik-an per-ma-sa-lah-an ma-ni-pu-la-si yang me-mi-li
+-ki ru-ang ak-si ber-di-men-si ting-gi
+ []
+
+[13{c:/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc} <./ima
+ges/ReinforcementLearning.png (PNG copy)>] [14]
+Underfull \hbox (badness 10000) in paragraph at lines 136--137
+\T1/ptm/m/n/12 Persamaan ter-se-but me-nun-jukk-an bah-wa pro-ses pem-be-la-jar
+-an di-la-kuk-an de-ngan
+ []
+
+
+Underfull \hbox (badness 1448) in paragraph at lines 140--141
+\T1/ptm/m/n/12 men-ja-di sa-lah sa-tu pen-de-kat-an yang ba-nyak di-te-rapk-an 
+pa-da pe-ne-li-ti-an ro-bo-ti-ka yang
+ []
+
+<images/YOLO.png, id=324, 853.1875pt x 239.89626pt>
+File: images/YOLO.png Graphic file (type png)
+<use images/YOLO.png>
+Package pdftex.def Info: images/YOLO.png  used on input line 144.
+(pdftex.def)             Requested size: 430.31847pt x 120.9984pt.
+[15 <./images/YOLO.png (PNG copy)>]
+Underfull \hbox (badness 2088) in paragraph at lines 152--153
+[]\T1/ptm/m/n/12 Seiring per-kem-bang-an al-go-ri-tma YO-LO, ber-ba-gai pe-ning
+-kat-an di-la-kuk-an un-tuk
+ []
+
+
+Underfull \hbox (badness 1286) in paragraph at lines 159--160
+\T1/ptm/m/n/12 Ne-twork (CNN) yang me-man-fa-atk-an ti-ga ka-me-ra RGB. Ha-sil 
+pe-ne-li-ti-an me-nun-jukk-an
+ []
+
+[16]
+Underfull \hbox (badness 1859) in paragraph at lines 163--164
+\T1/ptm/m/n/12 se-ca-ra oto-ma-tis. Sis-tem me-man-fa-atk-an ja-ring-an Tran-st
+e-le-op ber-ba-sis image-to-image
+ []
+
+
+Underfull \hbox (badness 1629) in paragraph at lines 165--166
+\T1/ptm/m/n/12 da-ta RGB-D dan po-int clo-ud meng-gu-nak-an ka-me-ra In-tel Re-
+al-Sen-se L515, ke-mu-di-an
+ []
+
+
+Underfull \hbox (badness 2735) in paragraph at lines 165--166
+\T1/ptm/m/n/12 me-la-kuk-an ma-ni-pu-la-si ob-jek se-ca-ra 6-DOF di da-lam geng
+-gam-an. Ha-sil pe-ne-li-ti-an
+ []
+
+
+Underfull \hbox (badness 5637) in paragraph at lines 167--168
+\T1/ptm/m/n/12 pen-de-kat-an un-tuk me-ning-katk-an ke-mam-pu-an de-xte-ro-us r
+o-bo-tic hand, ba-ik me-la-lui
+ []
+
+
+Underfull \hbox (badness 1701) in paragraph at lines 167--168
+\T1/ptm/m/n/12 Re-in-for-ce-ment Le-ar-ning, te-le-o-pe-ra-si, ma-u-pun sis-tem
+ per-se-psi vi-su-al ber-ba-sis RGB-D.
+ []
+
+
+Underfull \hbox (badness 3291) in paragraph at lines 167--168
+\T1/ptm/m/n/12 Penelitian-penelitian ter-se-but te-lah me-nun-jukk-an ke-mam-pu
+-an ro-bot da-lam me-la-kuk-an
+ []
+
+[17]) (./chapters/bab3.tex [18]
+Bab 3.
+
+Underfull \hbox (badness 10000) in paragraph at lines 3--4
+[]\T1/ptm/m/n/12 Untuk men-ja-wab per-ma-sa-lah-an yang te-lah di-i-den-ti-fi-k
+a-si, pe-ne-li-ti-an ini
+ []
+
+
+Underfull \hbox (badness 1184) in paragraph at lines 3--4
+\T1/ptm/m/n/12 meng-em-bangk-an se-bu-ah sis-tem Ro-bot Hand yang di-ran-cang u
+n-tuk me-la-kuk-an \T1/ptm/m/it/12 in-hand
+ []
+
+
+Underfull \hbox (badness 1184) in paragraph at lines 8--9
+\T1/ptm/m/n/12 uta-ma da-lam me-ma-ha-mi kon-di-si ob-jek dan men-du-kung pro-s
+es pe-ngam-bil-an ke-pu-tus-an
+ []
+
+[19
+
+]
+Underfull \hbox (badness 1019) in paragraph at lines 16--17
+\T1/ptm/m/n/12 ob-jek yang le-bih adap-tif, ter-s-truk-tur, dan pre-si-si ka-re
+-na stra-te-gi ma-ni-pu-la-si di-ten-tuk-an
+ []
+
+
+Underfull \hbox (badness 1270) in paragraph at lines 16--17
+\T1/ptm/m/n/12 ber-da-sark-an kon-di-si ob-jek se-be-lum di-ek-se-ku-si oleh ke
+-bi-jak-an Re-in-for-ce-ment Le-ar-ning.
+ []
+
+
+Underfull \hbox (badness 1184) in paragraph at lines 16--17
+\T1/ptm/m/n/12 Sis-tem ini di-ha-rapk-an da-pat men-ja-di da-sar pe-ngem-bang-a
+n ro-bot asis-tif yang me-mi-li-ki
+ []
+
+
+Underfull \hbox (badness 1248) in paragraph at lines 19--20
+\T1/ptm/m/n/12 di-im-ple-men-ta-sik-an pa-da sis-tem nya-ta yang di-leng-ka-pi 
+ka-me-ra RGB-D se-ba-gai sum-ber
+ []
+
+<images/DiagramSystem.png, id=358, 1194.54546pt x 844.54364pt>
+File: images/DiagramSystem.png Graphic file (type png)
+<use images/DiagramSystem.png>
+Package pdftex.def Info: images/DiagramSystem.png  used on input line 22.
+(pdftex.def)             Requested size: 452.96826pt x 320.24692pt.
+
+Underfull \hbox (badness 1052) in paragraph at lines 26--27
+\T1/ptm/m/n/12 se-ba-gai da-sar pem-be-la-jar-an awal. Si-mu-la-tion di-gu-nak-
+an un-tuk me-la-tih mo-del kon-trol
+ []
+
+
+Underfull \hbox (badness 1565) in paragraph at lines 29--30
+\T1/ptm/m/n/12 se-ba-gai da-ta pe-la-tih-an pa-da ta-hap Imi-ta-tion Le-ar-ning
+ un-tuk mem-ben-tuk \T1/ptm/m/it/12 ini-ti-al po-li-cy
+ []
+
+[20]
+<images/HandGlove.png, id=365, 435.6275pt x 461.725pt>
+File: images/HandGlove.png Graphic file (type png)
+<use images/HandGlove.png>
+Package pdftex.def Info: images/HandGlove.png  used on input line 33.
+(pdftex.def)             Requested size: 249.13391pt x 264.0596pt.
+ [21 <./images/DiagramSystem.png (PNG copy)>] [22 <./images/HandGlove.png (PNG 
+copy)>]
+Underfull \hbox (badness 2213) in paragraph at lines 84--85
+\T1/ptm/m/n/12 me-la-kuk-an ge-rak-an ma-ni-pu-la-si meng-gu-nak-an hand glo-ve
+, se-men-ta-ra sis-tem me-re-kam
+ []
+
+
+Underfull \hbox (badness 1596) in paragraph at lines 105--106
+[]\T1/ptm/m/n/12 Masing-masing je-nis ma-ni-pu-la-si di-la-kuk-an se-ba-nyak 20
+ ka-li de-mon-stra-si un-tuk
+ []
+
+
+Underfull \hbox (badness 1231) in paragraph at lines 110--111
+\T1/ptm/m/n/12 de-mon-stra-si yang di-pe-ro-leh da-ri pro-ses De-mon-stra-tion 
+Hum-an di-gu-nak-an se-ba-gai da-ta
+ []
+
+[23] [24]
+Underfull \hbox (badness 10000) in paragraph at lines 146--147
+[]\T1/ptm/m/n/12 Pada pe-ne-li-ti-an ini, pro-ses pe-la-tih-an di-la-kuk-an men
+g-gu-nak-an pen-de-kat-an
+ []
+
+
+Underfull \hbox (badness 1092) in paragraph at lines 146--147
+\T1/ptm/m/n/12 da-ri kon-di-si acak, te-ta-pi te-lah me-mi-li-ki ke-mam-pu-an m
+a-ni-pu-la-si da-sar se-hing-ga pro-ses
+ []
+
+
+Underfull \hbox (badness 2027) in paragraph at lines 148--149
+\T1/ptm/m/n/12 mem-be-rik-an va-ri-a-si ter-ha-dap be-be-ra-pa pa-ra-me-ter lin
+g-kung-an si-mu-la-si, se-per-ti kon-di-si
+ []
+
+
+Underfull \hbox (badness 2913) in paragraph at lines 150--151
+[]\T1/ptm/m/n/12 Blok Si-mu-la-tion ter-di-ri atas ti-ga kom-po-nen uta-ma, ya-
+i-tu Imi-ta-tion Le-ar-ning,
+ []
+
+
+Underfull \hbox (badness 3302) in paragraph at lines 153--154
+[]\T1/ptm/m/n/12 Tahap Re-in-for-ce-ment Le-ar-ning ber-tu-ju-an me-nyem-pur-na
+k-an ini-ti-al po-li-cy yang
+ []
+
+
+Underfull \hbox (badness 1314) in paragraph at lines 153--154
+\T1/ptm/m/n/12 di-pe-ro-leh da-ri pro-ses Imi-ta-tion Le-ar-ning se-hing-ga ro-
+bot mam-pu meng-ha-silk-an stra-te-gi
+ []
+
+[25]
+Underfull \hbox (badness 1360) in paragraph at lines 173--174
+\T1/ptm/m/n/12 un-tuk me-la-kuk-an ma-ni-pu-la-si ba-lok se-su-ai action se-qu-
+en-ce yang te-lah di-ten-tuk-an oleh
+ []
+
+
+Underfull \hbox (badness 1975) in paragraph at lines 175--176
+\T1/ptm/m/n/12 se-ba-gai da-sar pem-ba-ru-an pa-ra-me-ter po-li-cy. Se-ca-ra um
+um, fung-si re-wa-rd di-ran-cang
+ []
+
+[26]
+Underfull \hbox (badness 5533) in paragraph at lines 203--204
+[]\T1/ptm/m/n/12 RGB-D Ca-me-ra ber-fung-si se-ba-gai sen-sor per-se-psi (per-c
+ep-tion sen-sor) yang
+ []
+
+
+Underfull \hbox (badness 3989) in paragraph at lines 203--204
+\T1/ptm/m/n/12 me-nye-di-ak-an in-for-ma-si vi-su-al ling-kung-an ma-ni-pu-la-s
+i se-ca-ra real-time. Sen-sor ini
+ []
+
+
+Underfull \hbox (badness 1057) in paragraph at lines 203--204
+\T1/ptm/m/n/12 ke-da-lam-an (dep-th ima-ge). Kom-bi-na-si ke-dua in-for-ma-si t
+er-se-but me-mung-kink-an sis-tem
+ []
+
+[27]
+<images/Affordance.png, id=412, 1251.67625pt x 465.74pt>
+File: images/Affordance.png Graphic file (type png)
+<use images/Affordance.png>
+Package pdftex.def Info: images/Affordance.png  used on input line 245.
+(pdftex.def)             Requested size: 452.96826pt x 168.54749pt.
+ [28] [29 <./images/Affordance.png (PNG copy)>] [30]
+Underfull \hbox (badness 1072) in paragraph at lines 313--314
+[]\T1/ptm/m/n/12 Selama pro-ses ma-ni-pu-la-si, Ro-bot Hand ti-dak ha-nya mem-p
+er-ta-hank-an kes-ta-bil-an
+ []
+
+
+Underfull \hbox (badness 2080) in paragraph at lines 313--314
+\T1/ptm/m/n/12 geng-gam-an ter-ha-dap ba-lok, te-ta-pi ju-ga me-la-kuk-an per-u
+-bah-an ori-en-ta-si ob-jek me-la-lui
+ []
+
+[31]
+Underfull \hbox (badness 2165) in paragraph at lines 323--324
+[]\T1/ptm/m/n/12 Pengujian di-la-kuk-an un-tuk meng-e-va-lu-a-si ki-ner-ja se-t
+i-ap kom-po-nen pa-da sis-tem
+ []
+
+<images/SkemaPengujian.png, id=442, 1184.425pt x 483.8075pt>
+File: images/SkemaPengujian.png Graphic file (type png)
+<use images/SkemaPengujian.png>
+Package pdftex.def Info: images/SkemaPengujian.png  used on input line 329.
+(pdftex.def)             Requested size: 452.96826pt x 185.02254pt.
+[32 <./images/SkemaPengujian.png (PNG copy)>]
+Underfull \hbox (badness 1158) in paragraph at lines 344--345
+\T1/ptm/m/n/12 Pa-ra-me-ter ma-suk-an me-ru-pak-an kon-di-si yang di-va-ri-a-si
+k-an se-la-ma pe-ngu-ji-an, se-dangk-an
+ []
+
+[33]
+Underfull \hbox (badness 1975) in paragraph at lines 390--391
+[]\T1/ptm/m/n/12 Skenario ke-em-pat ber-tu-ju-an meng-e-va-lu-a-si per-for-ma k
+e-se-lu-ruh-an sis-tem me-la-lui
+ []
+
+[34]) (./chapters/bab4.tex [35]
+Bab 4.
+
+Underfull \hbox (badness 2753) in paragraph at lines 21--22
+[]\T1/ptm/m/n/12 Disini pe-nu-lis da-pat mem-ba-has ha-sil eks-pe-ri-men le-bih
+ ter-pe-rin-ci. Desk-ri-psi
+ []
+
+[36
+
+]) (./chapters/bab5.tex [37]
+Bab 5.
+) (./backmatter/pustaka.tex [38
+
+]
+Underfull \hbox (badness 10000) in paragraph at lines 5--6
+[]\T1/ptm/m/n/12 Y. Zheng \T1/ptm/m/it/12 et al.\T1/ptm/m/n/12 , ``A Su-rvey of
+ Em-bo-di-ed Le-ar-ning for Object-centric
+ []
+
+
+Underfull \hbox (badness 7576) in paragraph at lines 5--6
+\T1/ptm/m/n/12 Ro-bo-tic Ma-ni-pu-la-tion,'' Aug. 01, 2025, \T1/ptm/m/it/12 Chi
+-ne-se Aca-de-my of Sci-en-ces\T1/ptm/m/n/12 . doi:
+ []
+
+
+Underfull \hbox (badness 1728) in paragraph at lines 8--9
+[]\T1/ptm/m/n/12 N. Ya-ma-no-be \T1/ptm/m/it/12 et al.\T1/ptm/m/n/12 , ``FU-LL 
+PA-PER A Bri-ef Re-vi-ew of Affo-rdan-ce in Ro-bo-tic
+ []
+
+
+Underfull \hbox (badness 1960) in paragraph at lines 9--10
+[]\T1/ptm/m/n/12 A. Pra-dos, G. Es-pi-no-za, N. Fer-nan-dez, and R. Bar-ber, ``
+Imi-ta-tion Le-ar-ning for
+ []
+
+
+Underfull \hbox (badness 1590) in paragraph at lines 9--10
+\T1/ptm/m/n/12 Low-Cost De-xte-ro-us Hand Using RGBD Ca-me-ra,'' in \T1/ptm/m/i
+t/12 2024 7th Ibe-ri-an Ro-bo-ti-cs
+ []
+
+
+Underfull \hbox (badness 3826) in paragraph at lines 10--11
+\T1/ptm/m/n/12 app-ro-a-ches for ro-bo-tic in-hand ma-ni-pu-la-tion,'' 2024, Fr
+on-ti-ers Me-dia SA. doi:
+ []
+
+
+Underfull \hbox (badness 2285) in paragraph at lines 14--15
+[]\T1/ptm/m/n/12 D. C. Ho-ang \T1/ptm/m/it/12 et al.\T1/ptm/m/n/12 , ``Multi-Mo
+dal Hand-Object Po-se Es-ti-ma-tion Wi-th Adap-ti-ve
+ []
+
+) [39
+
+] (C:\Users\harit\AppData\Local\Temp\uji_latex/main.aux)
+ ***********
+LaTeX2e <2026-11-01>
+L3 programming layer <2026-11-26>
+ ***********
+Package rerunfilecheck Info: File `main.out' has not changed.
+(rerunfilecheck)             Checksum: B9A70FD692BB95C763246D7D4BCB0B7C;5506.
+ ) 
+Here is how much of TeX's memory you used:
+ 15270 strings out of 466889
+ 245299 string characters out of 5405746
+ 695985 words of memory out of 5000000
+ 44392 multiletter control sequences out of 15000+600000
+ 689201 words of font info for 140 fonts, out of 8000000 for 9000
+ 1141 hyphenation exceptions out of 8191
+ 78i,12n,82p,1585b,627s stack positions out of 10000i,1000n,20000p,200000b,200000s
+<c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><c:/tex
+live/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><c:/texlive/2026
+/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><c:/texlive/2026/texmf-dis
+t/fonts/type1/public/amsfonts/cm/cmsy10.pfb><c:/texlive/2026/texmf-dist/fonts/t
+ype1/public/amsfonts/symbols/msbm10.pfb><c:/texlive/2026/texmf-dist/fonts/type1
+/public/rsfs/rsfs10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-super
+/sftt1095.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sftt1200.
+pfb><c:/texlive/2026/texmf-dist/fonts/type1/urw/symbol/usyr.pfb><c:/texlive/202
+6/texmf-dist/fonts/type1/urw/symbol/usyr.pfb><c:/texlive/2026/texmf-dist/fonts/
+type1/urw/times/utmb8a.pfb><c:/texlive/2026/texmf-dist/fonts/type1/urw/times/ut
+mbi8a.pfb><c:/texlive/2026/texmf-dist/fonts/type1/urw/times/utmr8a.pfb><c:/texl
+ive/2026/texmf-dist/fonts/type1/urw/times/utmri8a.pfb><c:/texlive/2026/texmf-di
+st/fonts/type1/urw/zapfding/uzdr.pfb>
+Output written on C:\Users\harit\AppData\Local\Temp\uji_latex/main.pdf (40 page
+s, 2244775 bytes).
+PDF statistics:
+ 591 PDF objects out of 1000 (max. 8388607)
+ 501 compressed objects within 6 object streams
+ 148 named destinations out of 1000 (max. 500000)
+ 371 words of extra memory for PDF output out of 10000 (max. 10000000)
+

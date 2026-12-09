@@ -1,0 +1,17 @@
+% --- Perintah bantu ---
+\newcommand{\hd}[1]{\par\noindent\textbf{#1}\par\nopagebreak}
+\newcommand{\figph}[2]{%
+  \begin{figure}[htbp]\centering
+  \fbox{\parbox[c][#1][c]{0.8\textwidth}{\centering\textit{[Gambar: #2 --- ganti dengan \texttt{\textbackslash includegraphics}]}}}
+  \caption{#2}
+  \end{figure}}
+\newcommand{\cm}{\ding{51}}
+\newcommand{\xm}{\ding{55}}
+\newcommand{\gc}[1]{\cellcolor{#1}}
+
+\newcommand{\sisbab}[3]{\medskip\par\noindent\begingroup\setlength{\leftskip}{3.5cm}%
+\hspace*{-2cm}\makebox[2cm][l]{\textbf{#1}}\textbf{#2}\par
+\setlength{\parindent}{1.25cm}#3\par\endgroup}
+
+% Penanda bagian yang belum ditulis
+\newcommand{\isi}[1]{\textit{[#1]}}

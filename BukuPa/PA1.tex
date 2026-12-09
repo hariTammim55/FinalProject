@@ -1,0 +1,29 @@
+\documentclass[a4paper,12pt]{report}
+
+\input{preamble/packages}
+\input{preamble/settings}
+\input{preamble/commands}
+
+\graphicspath{{images/}}
+
+\begin{document}
+\selectlanguage{indonesian}
+
+% --- Bagian awal ---
+\input{frontmatter/cover}
+% Penomoran halaman dimulai dari 1 pada Bab 1 (sesuai template)
+\setcounter{page}{1}
+% \input{frontmatter/blank}   % halaman kosong (tidak ada di template)
+
+% --- Isi ---
+\input{chapters/bab1}
+\input{chapters/bab2}
+\input{chapters/bab3}
+\input{chapters/bab4}
+\input{chapters/bab5}
+
+% --- Bagian akhir ---
+\input{backmatter/pustaka}
+% \input{backmatter/lampiran}
+
+\end{document}

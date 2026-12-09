@@ -1,0 +1,426 @@
+\chapter{Desain Sistem}
+
+Untuk menjawab permasalahan yang telah diidentifikasi, penelitian ini mengembangkan sebuah sistem Robot Hand yang dirancang untuk melakukan \textit{in-hand manipulation} pada objek berbentuk balok. Sistem dikembangkan dengan tujuan agar robot mampu mengubah orientasi objek dari kondisi awal (\textit{initial state}) menuju kondisi tujuan (\textit{goal state}) tanpa melepaskan objek dari genggaman. Melalui kemampuan tersebut, robot tidak hanya dapat melakukan fungsi menggenggam dan memindahkan objek, tetapi juga melakukan manipulasi orientasi objek secara lebih fleksibel. Pengembangan sistem ini diharapkan dapat menjadi langkah awal menuju robot asistif yang memiliki kemampuan manipulasi objek yang lebih tangkas dan mendekati cara manusia berinteraksi dengan benda dalam aktivitas sehari-hari.
+
+\section{Deskripsi Solusi}
+Sebagai solusi terhadap keterbatasan kemampuan manipulasi objek pada sistem tangan robot, proyek akhir ini mengusulkan pengembangan Cognitive Robotic Hand berbasis Robot Hand yang mampu melakukan in-hand manipulation pada objek berbentuk balok. Sistem dirancang untuk mengubah orientasi objek dari kondisi awal (initial pose) menuju kondisi tujuan (goal pose) tanpa melepaskan objek dari genggaman robot. Objek balok dipilih sebagai objek manipulasi awal karena memiliki geometri sederhana sehingga memudahkan proses estimasi pose, perencanaan manipulasi, serta evaluasi keberhasilan manipulasi. Selain itu, bentuk balok dipilih sebagai representasi awal berbagai objek berbentuk prisma yang umum dijumpai pada aktivitas sehari-hari (Activities of Daily Living), seperti kotak obat, wadah makanan, maupun benda serupa lainnya. Pendekatan ini diharapkan menjadi langkah awal dalam pengembangan robot asistif yang tidak hanya mampu melakukan grasping, tetapi juga mampu melakukan manipulasi objek secara lebih fleksibel dan adaptif sebagaimana tangan manusia.
+
+Sistem yang dikembangkan mengintegrasikan Robot Hand sebagai media manipulasi dengan kamera RGB-D sebagai sistem persepsi visual. Kamera RGB-D digunakan untuk memperoleh informasi citra warna (RGB) dan kedalaman (Depth) secara simultan sehingga sistem dapat mendeteksi objek, mengenali pola warna pada setiap sisi balok, serta memperoleh informasi posisi dan orientasi objek di ruang tiga dimensi. Informasi tersebut kemudian diproses untuk menghasilkan block pose estimation yang merepresentasikan kondisi objek selama proses manipulasi. Seluruh proses persepsi pada penelitian ini dilakukan menggunakan kamera RGB-D tanpa memanfaatkan sensor taktil, sehingga informasi visual menjadi sumber utama dalam memahami kondisi objek dan mendukung proses pengambilan keputusan manipulasi.
+
+Secara umum, sistem terdiri atas beberapa tahapan utama, yaitu akuisisi data, deteksi dan segmentasi objek, pemrosesan point cloud, block pose estimation, affordance-based action planning, pelaksanaan manipulasi menggunakan Reinforcement Learning, serta evaluasi hasil manipulasi. Pada tahap deteksi, citra RGB diproses menggunakan model YOLO11 Instance Segmentation untuk memperoleh area objek balok, sedangkan data kedalaman dimanfaatkan untuk membentuk representasi tiga dimensi objek melalui proses point cloud processing. Selanjutnya, sistem melakukan block pose estimation untuk menentukan posisi dan orientasi objek.
+
+Berdasarkan hasil block pose estimation, sistem melakukan affordance-based action planning untuk menentukan urutan aksi manipulasi (action sequence) yang diperlukan agar objek berpindah dari initial pose menuju goal pose. Urutan aksi tersebut selanjutnya menjadi masukan bagi kebijakan kontrol berbasis Reinforcement Learning yang bertugas mengoptimalkan pergerakan jari robot selama proses manipulasi. Dengan pendekatan ini, proses pengambilan keputusan tidak hanya bergantung pada hasil persepsi visual, tetapi juga mempertimbangkan hubungan antara kondisi objek dan aksi manipulasi yang paling sesuai sebelum dieksekusi oleh kebijakan Reinforcement Learning. Penjelasan mengenai proses pelatihan Reinforcement Learning dan implementasi kebijakan kontrol dijelaskan lebih lanjut pada Bab Perancangan Sistem.
+
+Setelah proses manipulasi selesai, sistem kembali melakukan proses persepsi visual untuk memperoleh block pose akhir objek. Pose hasil manipulasi kemudian dibandingkan dengan goal pose guna mengevaluasi keberhasilan manipulasi berdasarkan kesesuaian orientasi yang dicapai. Dengan mekanisme tersebut, sistem tidak hanya mampu melakukan manipulasi orientasi objek di dalam genggaman, tetapi juga melakukan verifikasi terhadap hasil manipulasi secara real-time berdasarkan informasi visual yang diperoleh dari kamera RGB-D.
+
+Melalui pengembangan sistem ini, diharapkan diperoleh sebuah Cognitive Robotic Hand yang mampu mengintegrasikan RGB-D vision, point cloud processing, block pose estimation, affordance-based action planning, serta Reinforcement Learning dalam satu sistem manipulasi yang utuh. Integrasi tersebut diharapkan mampu menghasilkan proses manipulasi objek yang lebih adaptif, terstruktur, dan presisi karena strategi manipulasi ditentukan berdasarkan kondisi objek sebelum dieksekusi oleh kebijakan Reinforcement Learning. Sistem ini diharapkan dapat menjadi dasar pengembangan robot asistif yang memiliki kemampuan manipulasi objek secara lebih tangkas untuk mendukung berbagai aplikasi, termasuk rehabilitasi tangan dan aktivitas manipulasi objek dalam kehidupan sehari-hari.
+
+\section{Perancangan Sistem}
+Sistem yang dikembangkan pada projek ini dirancang untuk memungkinkan Robot Hand melakukan manipulasi objek balok secara otonom melalui proses pembelajaran di lingkungan simulasi dan implementasi pada sistem nyata. Tahap pembelajaran memanfaatkan kombinasi Imitation Learning dan Reinforcement Learning untuk menghasilkan model kontrol yang mampu melakukan strategi manipulasi objek. Model yang telah diperoleh kemudian diimplementasikan pada sistem nyata yang dilengkapi kamera RGB-D sebagai sumber informasi kondisi lingkungan. Diagram rancangan sistem secara keseluruhan ditunjukkan pada Gambar~\ref{fig:sistem}.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{DiagramSystem}
+\caption{Diagram System}\label{fig:sistem}
+\end{figure}
+
+Berdasarkan Gambar~\ref{fig:sistem}, sistem yang diusulkan terdiri atas tiga bagian utama, yaitu Data Acquisition (Akuisisi Data), Simulation (Simulasi), dan Real System (Sistem Nyata). Data Acquisition berfungsi untuk memperoleh data demonstrasi gerakan tangan manusia sebagai dasar pembelajaran awal. Simulation digunakan untuk melatih model kontrol menggunakan kombinasi Imitation Learning dan Reinforcement Learning hingga diperoleh kebijakan (policy) yang optimal. Selanjutnya, model hasil pelatihan diimplementasikan pada Real System, yang terdiri atas kamera RGB-D, modul kontrol, dan Robot Hand untuk melakukan manipulasi objek balok pada lingkungan nyata. Penjelasan lebih rinci mengenai setiap bagian dijelaskan pada subbab berikut.
+
+\subsection{Akuisisi Data}
+Blok Data Acquisition terdiri atas dua komponen utama, yaitu Demonstration Human dan Imitation Learning. Tahap Demonstration Human berfungsi untuk memperoleh dataset demonstrasi manipulasi tangan manusia menggunakan \textit{hand glove}. Selama proses demonstrasi, operator melakukan manipulasi balok sesuai skenario yang telah ditentukan, sedangkan \textit{hand glove} merekam konfigurasi sudut sendi jari secara kontinu sehingga diperoleh dataset demonstrasi dalam bentuk pasangan \textit{state-action}. Dataset tersebut selanjutnya digunakan sebagai data pelatihan pada tahap Imitation Learning untuk membentuk \textit{initial policy} menggunakan metode \textit{Behavior Cloning}. \textit{Initial policy} yang dihasilkan kemudian digunakan sebagai inisialisasi pada proses \textit{Reinforcement Learning} di lingkungan simulasi.
+
+\hd{a. Demonstration Human}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.55\textwidth]{HandGlove}
+\caption{Demonstrasi Tangan Manusia}
+\end{figure}
+
+Tahap Demonstration Human bertujuan memperoleh dataset demonstrasi manipulasi objek yang akan digunakan sebagai data pelatihan pada proses Imitation Learning. Pada tahap ini, operator menggunakan hand glove untuk melakukan manipulasi balok sesuai dengan skenario yang telah ditentukan. Selama demonstrasi berlangsung, sensor pada hand glove merekam konfigurasi tangan operator secara kontinu sehingga diperoleh data yang menggambarkan hubungan antara konfigurasi tangan dan aksi manipulasi yang dilakukan.
+
+Data demonstrasi direpresentasikan dalam bentuk pasangan \textit{state-action}, di mana \textit{state} merupakan vektor yang terdiri atas sejumlah nilai sudut sendi (\textit{joint angle}) hasil pembacaan sensor pada \textit{hand glove}, sedangkan action merupakan label aksi manipulasi yang telah ditentukan sesuai skenario demonstrasi. Enam jenis aksi manipulasi yang digunakan dalam penelitian ini meliputi Roll +90\textdegree, Roll -90\textdegree, Yaw +90\textdegree, Yaw -90\textdegree, Pitch +90\textdegree, dan Pitch -90\textdegree. Selama proses demonstrasi, sistem merekam konfigurasi tangan operator secara kontinu sehingga setiap hasil pembacaan sensor menghasilkan satu state. Selanjutnya, setiap state dipasangkan dengan label action yang sesuai untuk membentuk satu sampel data state-action yang digunakan sebagai dataset demonstrasi. Dataset demonstrasi dapat dinyatakan sebagai
+\begin{equation}
+D=\{(s_1,a_1),(s_2,a_2),\dots,(s_N,a_N)\}
+\end{equation}
+dengan
+\begin{equation}
+s_i=[q_{1,i},q_{2,i},\dots,q_{m,i}]
+\end{equation}
+dan
+\[ a_i\in\mathcal{A} \]
+dengan
+\begin{equation}
+\mathcal{A}=\{\text{Roll}+90^\circ,\text{Roll}-90^\circ,\text{Yaw}+90^\circ,\text{Yaw}-90^\circ,\text{Pitch}+90^\circ,\text{Pitch}-90^\circ\}
+\end{equation}
+di mana:
+\begin{itemize}
+\item $D$: dataset demonstrasi,
+\item $s_i$: \textit{state} pada sampel ke-$i$,
+\item $a_i$: \textit{action} pada sampel ke-$i$,
+\item $q_j$: nilai sudut sendi (\textit{joint angle}) ke-$j$ yang diperoleh dari \textit{hand glove},
+\item $N$: jumlah pasangan \textit{state-action} yang diperoleh selama proses demonstrasi,
+\item $m$: jumlah sudut sendi (\textit{joint angle}) yang direkam oleh \textit{hand glove}.
+\end{itemize}
+
+Berdasarkan representasi tersebut, setiap sampel data terdiri atas dua komponen utama, yaitu state dan action. State berisi vektor sudut sendi hasil pembacaan hand glove, sedangkan action merupakan label jenis manipulasi yang dilakukan operator. Dengan demikian, dataset yang dihasilkan merupakan dataset berlabel (labeled dataset) yang digunakan sebagai data pelatihan pada tahap Behavior Cloning.
+
+Sebagai ilustrasi, bentuk data yang dihasilkan pada tahap Demonstration Human ditunjukkan pada Tabel~\ref{tab:dataset}.
+
+\begin{table}[htbp]
+\centering
+\caption{Contoh Struktur Dataset Hasil Satu Demonstrasi Manipulasi}\label{tab:dataset}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+Sampel & Joint 1 & Joint 2 & Joint 3 & \dots & Joint $m$ & Action \\ \hline
+1 & $q_1$ & $q_2$ & $q_3$ & \dots & $q_m$ & Yaw $90^\circ$ \\ \hline
+2 & $q_1$ & $q_2$ & $q_3$ & \dots & $q_m$ & Yaw $90^\circ$ \\ \hline
+3 & $q_1$ & $q_2$ & $q_3$ & \dots & $q_m$ & Yaw $90^\circ$ \\ \hline
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\ddots$ & $\vdots$ & $\vdots$ \\ \hline
+$N$ & $q_1$ & $q_2$ & $q_3$ & \dots & $q_m$ & Yaw $90^\circ$ \\ \hline
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Keterangan:} Tabel~\ref{tab:dataset} merupakan ilustrasi struktur dataset yang dihasilkan dari satu sesi demonstrasi untuk satu jenis aksi manipulasi, yaitu Yaw +90\textdegree. Kolom Joint 1 hingga Joint $m$ menunjukkan nilai sudut sendi (joint angle) yang direkam oleh hand glove, sedangkan kolom Action menunjukkan label aksi manipulasi yang sesuai dengan skenario demonstrasi.
+
+Pada tahap demonstrasi, setiap proses perekaman dilakukan berdasarkan satu skenario manipulasi yang telah ditentukan. Sebagai contoh, pada skenario Yaw +90\textdegree, operator melakukan gerakan manipulasi menggunakan hand glove, sementara sistem merekam konfigurasi sudut sendi tangan secara berkala selama demonstrasi berlangsung. Setiap hasil pembacaan sensor menghasilkan satu state, yang kemudian dipasangkan dengan label Yaw +90\textdegree\ sehingga membentuk satu pasangan state-action. Selama satu sesi demonstrasi, nilai pada setiap joint angle berubah mengikuti konfigurasi tangan operator, sedangkan label action tetap sesuai dengan skenario manipulasi yang sedang direkam.
+
+Setelah seluruh data untuk skenario Yaw +90\textdegree\ selesai dikumpulkan, proses perekaman dilakukan kembali untuk skenario manipulasi lainnya, yaitu Roll +90\textdegree, Roll -90\textdegree, Yaw -90\textdegree, Pitch +90\textdegree, dan Pitch -90\textdegree, hingga seluruh dataset demonstrasi berhasil diperoleh. Jumlah demonstrasi yang direncanakan pada penelitian ini ditunjukkan pada Tabel~\ref{tab:demo}.
+
+\begin{table}[htbp]
+\centering
+\caption{Jumlah Demonstrasi Manipulasi}\label{tab:demo}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|}
+\hline
+Jenis Manipulasi & Jumlah Demonstrasi \\ \hline
+Roll +90\textdegree & 20 \\ \hline
+Roll -90\textdegree & 20 \\ \hline
+Yaw +90\textdegree & 20 \\ \hline
+Yaw -90\textdegree & 20 \\ \hline
+Pitch +90\textdegree & 20 \\ \hline
+Pitch -90\textdegree & 20 \\ \hline
+Total Demonstrasi & 120 \\ \hline
+\end{tabular}
+\end{table}
+
+Masing-masing jenis manipulasi dilakukan sebanyak 20 kali demonstrasi untuk memperoleh variasi konfigurasi tangan pada setiap aksi manipulasi. Setiap demonstrasi direkam secara kontinu sehingga menghasilkan sejumlah pasangan state-action yang digunakan sebagai dataset pelatihan. Dengan demikian, total jumlah pasangan state-action yang diperoleh bergantung pada banyaknya data yang direkam selama setiap demonstrasi.
+
+Output dari tahap Demonstration Human berupa dataset demonstrasi yang terdiri atas pasangan state-action. Dataset tersebut selanjutnya digunakan sebagai data pelatihan pada tahap Imitation Learning menggunakan metode Behavior Cloning untuk membentuk initial policy.
+
+\hd{b. Imitation Learning}
+Tahap Imitation Learning bertujuan membentuk initial policy yang akan digunakan sebagai inisialisasi pada proses pelatihan Reinforcement Learning. Pada tahap ini, dataset demonstrasi yang diperoleh dari proses Demonstration Human digunakan sebagai data pelatihan sehingga robot dapat mempelajari hubungan antara konfigurasi tangan dan aksi manipulasi yang dilakukan oleh operator.
+
+Masukan pada tahap ini berupa dataset demonstrasi dalam bentuk pasangan state-action
+\begin{equation}
+D=\{(s_1,a_1),(s_2,a_2),\dots,(s_N,a_N)\}
+\end{equation}
+dengan setiap state merepresentasikan konfigurasi sudut sendi tangan hasil pembacaan hand glove, sedangkan action merupakan label aksi manipulasi yang sesuai dengan kondisi tersebut. Dataset ini digunakan sebagai data latih (training dataset) untuk membentuk model awal yang mampu meniru perilaku operator.
+
+Pada penelitian ini digunakan metode Behavior Cloning, yaitu salah satu pendekatan \textit{supervised learning} yang mempelajari fungsi pemetaan (\textit{mapping}) dari state menuju action berdasarkan data demonstrasi. Tujuan metode ini adalah menghasilkan suatu policy yang mampu memberikan aksi manipulasi yang menyerupai aksi yang dilakukan operator ketika menghadapi kondisi state tertentu. Policy dinyatakan sebagai
+\begin{equation}
+a=\pi_\theta(s)
+\end{equation}
+dengan:
+\begin{itemize}
+\item $s$: \textit{state} masukan,
+\item $a$: aksi yang dihasilkan,
+\item $\pi_\theta$: \textit{policy} dengan parameter $\theta$.
+\end{itemize}
+Proses pelatihan dilakukan dengan meminimalkan fungsi kerugian (\textit{loss function})
+\begin{equation}
+L(\theta)=\frac{1}{N}\sum_{i=1}^{N}\left\lVert \pi_\theta(s_i)-a_i\right\rVert^{2}
+\end{equation}
+dengan:
+\begin{itemize}
+\item $L(\theta)$: nilai fungsi kerugian,
+\item $N$: jumlah sampel pelatihan,
+\item $\pi_\theta(s_i)$: aksi yang diprediksi oleh \textit{policy},
+\item $a_i$: aksi hasil demonstrasi operator.
+\end{itemize}
+Selama proses pelatihan, parameter $\theta$ diperbarui secara iteratif untuk meminimalkan nilai loss. Semakin kecil nilai loss, semakin dekat aksi yang diprediksi oleh policy terhadap aksi yang diberikan oleh operator pada dataset demonstrasi. Dengan demikian, model mampu mempelajari strategi dasar manipulasi yang dilakukan manusia tanpa harus melakukan eksplorasi secara acak.
+
+Output dari tahap Imitation Learning berupa initial policy, yaitu model kontrol awal yang telah mempelajari hubungan antara konfigurasi tangan (state) dan aksi manipulasi (action) berdasarkan dataset demonstrasi. Initial policy ini belum digunakan secara langsung pada sistem robot nyata, melainkan digunakan sebagai inisialisasi parameter pada proses Reinforcement Learning. Penggunaan initial policy bertujuan mengurangi eksplorasi acak pada tahap awal pelatihan, mempercepat proses konvergensi, serta menghasilkan proses pembelajaran yang lebih stabil dibandingkan apabila pelatihan dimulai dari parameter yang diinisialisasi secara acak.
+
+\subsection{Simulasi}
+Blok Simulation merupakan tahap pelatihan model pada lingkungan simulasi sebelum diimplementasikan pada Robot Hand nyata. Tahap ini bertujuan untuk memperoleh kebijakan manipulasi (policy) yang mampu melakukan in-hand manipulation secara optimal tanpa memberikan risiko kerusakan pada perangkat keras selama proses pembelajaran. Selain itu, lingkungan simulasi memungkinkan proses pelatihan dilakukan secara berulang dalam jumlah episode yang besar dengan biaya, waktu, dan tingkat keamanan yang lebih baik dibandingkan pelatihan secara langsung pada sistem fisik.
+
+Pada penelitian ini, proses pelatihan dilakukan menggunakan pendekatan Reinforcement Learning yang diinisialisasi menggunakan initial policy hasil dari proses Imitation Learning. Dengan memanfaatkan initial policy, agen tidak memulai pembelajaran dari kondisi acak, tetapi telah memiliki kemampuan manipulasi dasar sehingga proses eksplorasi menjadi lebih efisien dan konvergensi model dapat dicapai dengan lebih cepat.
+
+Untuk meningkatkan kemampuan generalisasi model terhadap kondisi nyata, selama proses pelatihan diterapkan teknik Domain Randomization. Teknik ini dilakukan dengan memberikan variasi terhadap beberapa parameter lingkungan simulasi, seperti kondisi pencahayaan, posisi kamera, massa balok, koefisien gesek antara jari robot dan objek, serta gangguan (noise) pada sensor. Variasi tersebut bertujuan agar agen mampu mempelajari kebijakan manipulasi yang lebih robust terhadap perubahan kondisi lingkungan sehingga performa model tetap dapat dipertahankan ketika diimplementasikan pada Robot Hand nyata.
+
+Blok Simulation terdiri atas tiga komponen utama, yaitu Imitation Learning, Reinforcement Learning, dan Model. Tahap Imitation Learning memanfaatkan dataset demonstrasi hasil Data Acquisition untuk membentuk initial policy. Initial policy tersebut kemudian digunakan sebagai inisialisasi pada Reinforcement Learning sehingga diperoleh policy manipulasi yang lebih optimal. Selanjutnya, policy hasil pelatihan disimpan dalam bentuk Model dan digunakan pada tahap implementasi di sistem nyata.
+
+\hd{a. Reinforcement Learning}
+Tahap Reinforcement Learning bertujuan menyempurnakan initial policy yang diperoleh dari proses Imitation Learning sehingga robot mampu menghasilkan strategi manipulasi yang lebih optimal. Selama proses pelatihan, agen melakukan interaksi secara berulang dengan lingkungan simulasi melalui mekanisme trial-and-error. Pada setiap langkah (time step), agen mengamati kondisi lingkungan (state), menentukan aksi manipulasi (action), kemudian menerima nilai penghargaan (reward) sebagai evaluasi terhadap aksi yang telah dilakukan. Pada penelitian ini, state yang diamati oleh agen dirumuskan sebagai
+\begin{equation}
+s=\{P_b,R_b,Q,G\}
+\end{equation}
+dengan:
+\begin{itemize}
+\item $P_b$: posisi balok,
+\item $R_b$: orientasi balok,
+\item $Q$: konfigurasi seluruh sendi Robot Hand,
+\item $G$: \textit{goal pose} atau orientasi target balok.
+\end{itemize}
+Berdasarkan state tersebut, policy menghasilkan aksi manipulasi
+\begin{equation}
+a=\pi_\theta(s)
+\end{equation}
+dengan:
+\begin{itemize}
+\item $a$: aksi manipulasi yang diberikan kepada Robot Hand,
+\item $\pi_\theta$: \textit{policy} Reinforcement Learning dengan parameter $\theta$.
+\end{itemize}
+Aksi yang dihasilkan berupa target perubahan posisi sendi-sendi robot yang digunakan untuk melakukan manipulasi balok sesuai action sequence yang telah ditentukan oleh Affordance-Based Action Planning.
+
+Setelah aksi dieksekusi pada lingkungan simulasi, sistem menghitung nilai reward sebagai dasar pembaruan parameter policy. Secara umum, fungsi reward dirancang untuk mendorong robot agar mampu mencapai orientasi target, mempertahankan kestabilan genggaman, serta mengurangi kegagalan manipulasi. Reward dapat dirumuskan sebagai
+\begin{equation}
+r=w_1 r_{goal}+w_2 r_{grasp}-w_3 r_{error}
+\end{equation}
+dengan:
+\begin{itemize}
+\item $r_{goal}$: \textit{reward} keberhasilan mencapai \textit{goal pose},
+\item $r_{grasp}$: \textit{reward} ketika balok tetap berada dalam genggaman,
+\item $r_{error}$: penalti akibat kesalahan orientasi atau kegagalan manipulasi,
+\item $w_1,w_2,w_3$: bobot masing-masing komponen \textit{reward}.
+\end{itemize}
+Selama proses pelatihan, parameter policy diperbarui secara bertahap berdasarkan reward yang diperoleh hingga dihasilkan policy yang mampu melakukan manipulasi balok secara stabil, mempertahankan genggaman, serta mencapai orientasi target dengan tingkat keberhasilan yang tinggi.
+
+Untuk meningkatkan kemampuan generalisasi terhadap kondisi nyata, proses pelatihan dilengkapi dengan teknik Domain Randomization yang memberikan variasi pada parameter lingkungan simulasi. Dengan demikian, policy yang dihasilkan diharapkan memiliki performa yang lebih robust ketika diterapkan pada Robot Hand nyata. Keluaran dari tahap ini berupa model Reinforcement Learning yang merepresentasikan policy hasil pelatihan dan digunakan sebagai dasar pengambilan keputusan pada tahap implementasi sistem nyata.
+
+\hd{b. Model}
+Tahap Model merupakan tahap penyimpanan hasil pelatihan Reinforcement Learning dalam bentuk model yang berisi parameter policy terbaik. Model ini merepresentasikan hubungan antara kondisi lingkungan (state) dengan aksi manipulasi (action) yang telah dipelajari selama proses pelatihan.
+
+Model hasil pelatihan kemudian diekspor (deployment) dan digunakan pada tahap implementasi di Robot Hand nyata. Pada tahap implementasi, model tidak lagi melakukan proses pembelajaran, tetapi hanya menjalankan proses policy inference, yaitu menghasilkan aksi manipulasi berdasarkan informasi state yang diperoleh dari sistem persepsi berbasis kamera RGB-D.
+
+Dengan demikian, model berfungsi sebagai komponen utama dalam sistem kendali yang menentukan gerakan Robot Hand selama proses in-hand manipulation berdasarkan kondisi objek yang diamati secara real-time.
+
+\subsection{Sistem Nyata}
+Blok Real System merupakan tahap implementasi hasil pelatihan model ke sistem robot tangan nyata (Robot Hand) untuk melakukan manipulasi balok secara langsung. Pada tahap ini, model yang telah diperoleh dari proses pelatihan di lingkungan simulasi digunakan sebagai kebijakan (policy) dalam menghasilkan aksi manipulasi berdasarkan kondisi lingkungan yang diamati secara real-time. Informasi mengenai kondisi objek dan tangan robot diperoleh melalui sensor RGB-D Camera, kemudian diproses oleh sistem kontrol untuk menghasilkan perintah yang dieksekusi oleh robot tangan.
+
+Secara umum, blok Real System terdiri atas empat komponen utama, yaitu RGB-D Camera, Control, Robot Hand, dan Block Manipulation.
+
+\hd{a. RGB-D Camera}
+RGB-D Camera berfungsi sebagai sensor persepsi (perception sensor) yang menyediakan informasi visual lingkungan manipulasi secara real-time. Sensor ini menghasilkan dua jenis data secara simultan, yaitu citra warna (RGB image) dan citra kedalaman (depth image). Kombinasi kedua informasi tersebut memungkinkan sistem memperoleh representasi tiga dimensi lingkungan manipulasi sehingga posisi, orientasi, serta hubungan spasial antara robot dan objek dapat diestimasi secara lebih akurat.
+
+Pada penelitian ini, kamera RGB-D memiliki dua fungsi utama, yaitu mendeteksi pola warna pada setiap sisi balok serta mengestimasi posisi dan orientasi balok (block pose estimation). Informasi warna digunakan untuk mengidentifikasi sisi-sisi balok sehingga sistem dapat membedakan orientasi awal (initial pose) dan orientasi tujuan (goal pose), sedangkan informasi kedalaman dimanfaatkan untuk memperoleh representasi tiga dimensi objek yang diperlukan dalam proses estimasi pose.
+
+Tahap pemrosesan data dimulai dengan akuisisi citra RGB dan depth image secara sinkron. Citra RGB kemudian diproses menggunakan model YOLO11 Instance Segmentation untuk mendeteksi keberadaan balok sekaligus menghasilkan instance mask yang memisahkan objek dari latar belakang. Mask hasil segmentasi digunakan untuk mengambil informasi warna pada setiap sisi balok sehingga identitas masing-masing sisi dapat dikenali.
+
+Selanjutnya, informasi kedalaman pada area objek digunakan untuk membentuk point cloud tiga dimensi. Point cloud tersebut diproses melalui tahap penyaringan (point cloud filtering) untuk mengurangi noise menggunakan metode seperti Statistical Outlier Removal (SOR) dan Radius Outlier Removal (ROR) sehingga diperoleh representasi objek yang lebih stabil. Berdasarkan point cloud hasil penyaringan, sistem melakukan proses Block Pose Estimation untuk memperoleh posisi dan orientasi balok terhadap sistem koordinat robot.
+
+Block Pose Estimation merupakan proses untuk memperoleh informasi posisi dan orientasi balok terhadap sistem koordinat robot berdasarkan data RGB dan kedalaman. Posisi balok direpresentasikan sebagai vektor translasi
+\begin{equation}
+\mathbf{t}=[x\ y\ z]^{T}
+\end{equation}
+sedangkan orientasi balok direpresentasikan menggunakan matriks rotasi
+\begin{equation}
+\mathbf{R}\in SO(3)
+\end{equation}
+atau dapat dikonversi menjadi sudut Euler maupun quaternion sesuai kebutuhan sistem kontrol. Hubungan antara koordinat objek terhadap koordinat kamera dinyatakan dalam bentuk transformasi homogen
+\begin{equation}
+\mathbf{T}=\begin{bmatrix}\mathbf{R} & \mathbf{t}\\ \mathbf{0} & 1\end{bmatrix}
+\end{equation}
+dengan:
+\begin{itemize}
+\item $\mathbf{R}$ = matriks rotasi objek,
+\item $\mathbf{t}$ = vektor posisi objek.
+\end{itemize}
+Informasi block pose yang dihasilkan menggambarkan kondisi awal (initial pose) maupun kondisi terkini balok selama proses manipulasi berlangsung. Selanjutnya, hasil estimasi tersebut dikombinasikan dengan informasi identitas warna pada setiap sisi balok untuk menentukan perubahan orientasi yang telah terjadi selama manipulasi.
+
+Output akhir dari blok RGB-D Camera berupa:
+\begin{enumerate}
+\item identitas warna setiap sisi balok,
+\item posisi balok $(x,y,z)$,
+\item orientasi balok ($R$).
+\end{enumerate}
+Ketiga informasi tersebut menjadi masukan bagi \textbf{Affordance-Based Action Planning} untuk menentukan urutan aksi manipulasi (\textit{action sequence}) yang diperlukan agar balok berpindah dari \textit{initial pose} menuju \textit{goal pose}. Oleh karena itu, ketelitian proses persepsi visual menjadi salah satu faktor utama yang menentukan keberhasilan keseluruhan sistem manipulasi.
+
+\hd{b. Control}
+Blok Control merupakan pusat pengambilan keputusan (decision making) pada sistem manipulasi. Blok ini menerima informasi hasil persepsi visual yang diperoleh dari RGB-D Camera berupa block pose, kemudian mengolah informasi tersebut untuk menghasilkan perintah kendali yang akan dieksekusi oleh Robot Hand. Proses pengambilan keputusan dilakukan secara bertingkat (hierarchical control), di mana strategi manipulasi ditentukan terlebih dahulu melalui Affordance-Based Action Planning, kemudian dieksekusi oleh RL Policy menjadi gerakan sendi robot, dan akhirnya diteruskan ke aktuator melalui Servo Driver.
+
+Dengan arsitektur tersebut, sistem tidak secara langsung memetakan informasi visual menjadi gerakan robot, tetapi terlebih dahulu menentukan aksi manipulasi yang sesuai berdasarkan kondisi objek. Pendekatan ini membuat proses manipulasi lebih terstruktur, mudah dianalisis, dan lebih adaptif terhadap perubahan orientasi objek. Blok Control terdiri atas tiga komponen utama, yaitu Affordance-Based Action Planning, RL Policy, dan Servo Driver.
+
+\noindent\textbf{1.\ Affordance-Based Action Planning}
+\begin{figure}[htbp]\centering
+\includegraphics[width=1\textwidth]{Affordance}
+\caption{Affordance Based Action Planning}
+\end{figure}
+
+Affordance-Based Action Planning merupakan komponen yang bertugas menentukan strategi manipulasi berdasarkan kondisi balok yang diamati oleh sistem persepsi. Masukan utama komponen ini adalah block pose, yang terdiri atas posisi dan orientasi balok hasil proses Block Pose Estimation, serta goal pose yang telah ditentukan sebelumnya. Berdasarkan informasi tersebut, sistem melakukan proses pengambilan keputusan (decision making) untuk menentukan aksi manipulasi yang diperlukan agar orientasi balok berubah dari kondisi awal (initial pose) menuju orientasi target (goal pose). Proses ini berperan sebagai perencana tingkat tinggi (high-level planner) yang menentukan urutan aksi manipulasi sebelum dieksekusi oleh pengendali gerakan robot.
+
+Pada penelitian ini, konsep affordance mengacu pada formalisasi \c{S}ahin et al. (2007) yang merepresentasikan affordance sebagai hubungan antara objek (object), aksi (action), dan efek (effect). Agar konsep tersebut dapat diterapkan pada sistem Cognitive Robotic Hand, setiap komponen affordance diterjemahkan menjadi parameter yang dapat diproses oleh sistem. Parameter tersebut diperoleh dari hasil persepsi visual, himpunan aksi manipulasi yang tersedia, serta perubahan orientasi yang ingin dicapai. Hubungan antarparameter tersebut digunakan sebagai dasar dalam proses Affordance-Based Action Planning untuk memilih aksi manipulasi yang paling sesuai sebelum menghasilkan action sequence. Representasi parameter affordance yang digunakan pada penelitian ini ditunjukkan pada Tabel~\ref{tab:afford}.
+
+\begin{table}[htbp]
+\centering
+\caption{Representasi Parameter Affordance pada Cognitive Robotic Hand}\label{tab:afford}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|>{\centering\arraybackslash}m{2.2cm}|>{\centering\arraybackslash}m{3.4cm}|>{\centering\arraybackslash}m{2.8cm}|>{\centering\arraybackslash}m{3.4cm}|}
+\hline
+Komponen Affordance & Parameter pada Sistem & Sumber Data & Fungsi \\ \hline
+Object & Posisi balok (x, y, z), orientasi balok, identitas warna setiap sisi balok & Block Pose Estimation (RGB-D Camera) & Merepresentasikan kondisi aktual objek yang akan dimanipulasi \\ \hline
+Action & Primitive action (Roll, Pitch, Yaw) beserta besar rotasi yang tersedia & Basis aksi manipulasi Robot Hand & Menentukan aksi manipulasi yang dapat dilakukan robot \\ \hline
+Effect & Perubahan orientasi balok dari initial pose menuju goal pose & Hasil evaluasi perubahan orientasi & Menjadi tujuan yang harus dicapai oleh aksi manipulasi \\ \hline
+\end{tabular}
+\end{table}
+
+Berdasarkan parameter tersebut, sistem terlebih dahulu membandingkan orientasi balok saat ini dengan orientasi target untuk menentukan perubahan orientasi yang harus dicapai (desired orientation change). Selanjutnya dilakukan proses affordance reasoning, yaitu proses mengevaluasi hubungan antara objek, aksi, dan efek untuk memilih aksi manipulasi yang paling sesuai dalam menghasilkan perubahan orientasi menuju goal pose.
+
+Karena objek yang digunakan berupa balok, aksi manipulasi direpresentasikan sebagai himpunan primitive action yang terdiri atas gerakan rotasi terhadap sumbu utama balok, yaitu Roll, Pitch, dan Yaw. Setiap primitive action memiliki besar rotasi tertentu sesuai kebutuhan manipulasi, misalnya $\pm 90^\circ$ atau $180^\circ$, sehingga kombinasi beberapa aksi dapat menghasilkan orientasi balok yang diinginkan.
+
+Apabila perubahan orientasi tidak dapat dicapai melalui satu aksi manipulasi, sistem akan menyusun kombinasi beberapa primitive action menjadi sebuah action sequence. Action sequence tersebut merupakan urutan aksi manipulasi yang harus dilakukan secara bertahap agar orientasi balok berubah dari initial pose menuju goal pose.
+
+Dengan demikian, Affordance-Based Action Planning berfungsi sebagai high-level planner yang menentukan strategi manipulasi berdasarkan hubungan antara objek, aksi, dan efek, sedangkan proses menghasilkan gerakan sendi Cognitive Robotic Hand dilakukan oleh RL Policy berdasarkan action sequence yang telah ditentukan.
+
+\medskip\noindent\textbf{2.\ RL Policy}\par
+RL Policy merupakan kebijakan kontrol yang diperoleh melalui proses pelatihan menggunakan metode Deep Reinforcement Learning pada lingkungan simulasi. Berbeda dengan tahap pelatihan, pada implementasi sistem nyata RL Policy hanya melakukan policy inference, yaitu menghasilkan aksi manipulasi berdasarkan model yang telah dipelajari sebelumnya. Masukan RL Policy terdiri atas:
+\begin{itemize}
+\item informasi block pose hasil persepsi visual,
+\item konfigurasi sendi Robot Hand saat ini,
+\item serta action sequence yang dihasilkan oleh Affordance-Based Action Planning.
+\end{itemize}
+Seluruh informasi tersebut direpresentasikan sebagai state
+\begin{equation}
+s_t=\{P_{block},Q_{block},q_{joint},A_{plan}\}
+\end{equation}
+dengan
+\begin{itemize}
+\item $P_{block}$: posisi balok,
+\item $Q_{block}$: orientasi balok,
+\item $q_{joint}$: konfigurasi seluruh sendi Robot Hand,
+\item $A_{plan}$: aksi manipulasi yang dipilih oleh Affordance-Based Action Planning.
+\end{itemize}
+Berdasarkan state tersebut, RL Policy menghasilkan aksi
+\begin{equation}
+a_t=\pi(s_t)
+\end{equation}
+dengan
+\begin{itemize}
+\item $\pi$ merupakan \textit{policy} hasil pelatihan,
+\item $a_t$ merupakan target gerakan setiap jari Robot Hand.
+\end{itemize}
+Keluaran RL Policy berupa target posisi sendi yang mampu mengeksekusi strategi manipulasi secara stabil sekaligus mempertahankan genggaman selama proses in-hand manipulation berlangsung.
+
+\medskip\noindent\textbf{3.\ Servo Driver}\par
+Servo Driver berfungsi sebagai antarmuka antara sistem kontrol dan aktuator pada Robot Hand. Target gerakan jari yang dihasilkan oleh RL Policy diterjemahkan menjadi sinyal kendali sesuai dengan protokol komunikasi servo yang digunakan oleh aktuator. Melalui komponen ini, target posisi setiap sendi jari dikirimkan ke seluruh servo sehingga aktuator dapat bergerak secara terkoordinasi untuk menghasilkan gerakan manipulasi sesuai dengan strategi yang telah ditentukan.
+
+\hd{c. Robot Hand}
+Robot Hand merupakan perangkat aktuasi utama yang berfungsi mengeksekusi seluruh perintah kendali yang dihasilkan oleh blok Control. Pada penelitian ini, Robot Hand dirancang dan dikembangkan secara mandiri sebagai platform manipulasi untuk melakukan in-hand block manipulation. Sistem mekanik robot dirancang menyerupai struktur dasar tangan manusia sehingga mampu melakukan koordinasi beberapa jari dalam mempertahankan genggaman sekaligus mengubah orientasi objek tanpa melepaskannya.
+
+Robot Hand menggunakan mekanisme tendon-driven, yaitu sistem transmisi gaya yang memanfaatkan kabel tendon untuk menghubungkan aktuator dengan ruas-ruas jari robot. Pada mekanisme ini, setiap aktuator menghasilkan tarikan pada tendon sehingga ruas jari mengalami rotasi sesuai arah tarikan kabel. Pendekatan tendon-driven dipilih karena memiliki beberapa keunggulan, antara lain bobot jari yang lebih ringan, ukuran mekanik yang lebih kompak, serta memungkinkan penempatan aktuator pada bagian dasar tangan sehingga inersia pada jari dapat dikurangi. Karakteristik tersebut mendukung gerakan manipulasi yang lebih cepat dan menyerupai mekanisme tendon pada tangan manusia.
+
+Robot Hand digerakkan menggunakan servo Dynamixel XM430 yang dipasang pada bagian telapak atau lengan robot. Setiap servo dikendalikan secara independen sehingga mampu menghasilkan koordinasi gerakan antarjari selama proses manipulasi berlangsung. Perintah posisi yang dihasilkan oleh RL Policy diteruskan melalui Servo Driver dalam bentuk target sudut masing-masing aktuator. Selanjutnya, setiap servo menarik atau mengendurkan tendon sesuai target posisi tersebut sehingga menghasilkan konfigurasi jari yang diinginkan.
+
+Selama proses manipulasi, Robot Hand tidak hanya mempertahankan kestabilan genggaman terhadap balok, tetapi juga melakukan perubahan orientasi objek melalui koordinasi gerakan beberapa jari. Gerakan yang dihasilkan dapat berupa kombinasi perubahan posisi jari untuk menghasilkan aksi manipulasi seperti roll, yaw, maupun kombinasi keduanya sesuai action sequence yang ditentukan oleh Affordance-Based Action Planning. Pada tahap implementasi, policy hasil pelatihan di lingkungan simulasi diterapkan secara langsung pada Robot Hand melalui proses inferensi secara real-time. Dengan demikian, Robot Hand berfungsi sebagai media untuk mengevaluasi kemampuan transfer kebijakan hasil Reinforcement Learning dari simulasi ke sistem fisik serta menguji keberhasilan manipulasi balok berdasarkan orientasi target yang telah ditentukan.
+
+\hd{d. Block Manipulation}
+Block Manipulation merupakan keluaran akhir (output) dari sistem yang menunjukkan kemampuan Robot Hand dalam melakukan manipulasi orientasi balok berdasarkan strategi yang telah dihasilkan oleh sistem kontrol. Proses manipulasi dilaksanakan menggunakan target gerakan jari yang dihasilkan oleh RL Policy sesuai dengan action sequence yang ditentukan oleh Affordance-Based Action Planning.
+
+Pada penelitian ini, manipulasi yang dilakukan difokuskan pada perubahan orientasi balok dari \textbf{initial pose} menuju \textbf{goal pose} tanpa melepaskan objek dari genggaman Robot Hand. Aksi manipulasi dapat berupa \textbf{roll}, \textbf{yaw}, maupun kombinasi beberapa aksi yang dilakukan secara berurutan sesuai strategi manipulasi yang telah direncanakan.
+
+Keberhasilan Block Manipulation ditentukan berdasarkan kemampuan Robot Hand dalam mempertahankan genggaman selama proses manipulasi serta menghasilkan orientasi akhir balok yang sesuai dengan goal pose yang telah ditentukan. Hasil manipulasi ini selanjutnya digunakan sebagai dasar evaluasi terhadap performa sistem yang dikembangkan.
+
+\section{Rencana Pengujian}
+Pengujian dilakukan untuk mengevaluasi kinerja setiap komponen pada sistem Cognitive Robotic Hand, mulai dari sistem persepsi visual hingga integrasi keseluruhan sistem. Pengujian dilakukan secara bertahap agar setiap modul dapat divalidasi sebelum diintegrasikan menjadi satu sistem yang utuh. Objek yang digunakan berupa balok dengan enam sisi yang memiliki warna dan motif berbeda, sehingga perubahan orientasi balok dapat diamati dengan jelas selama proses manipulasi. Variasi initial pose dan goal pose digunakan sebagai kondisi pengujian untuk mengevaluasi kemampuan sistem dalam mengenali orientasi balok, menentukan strategi manipulasi, serta melakukan in-hand manipulation secara otonom.
+
+\subsection{Skema Pengujian}
+Skema pengujian disusun untuk mengevaluasi kinerja setiap komponen pada sistem Cognitive Robotic Hand secara bertahap hingga keseluruhan sistem terintegrasi. Diagram skema pengujian ditunjukkan pada Gambar~\ref{fig:uji}.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{SkemaPengujian}
+\caption{Diagram Skema Pengujian}\label{fig:uji}
+\end{figure}
+
+Berdasarkan Gambar~\ref{fig:uji}, proses pengujian terdiri atas dua alur utama yang saling terintegrasi, yaitu alur persepsi dan perencanaan manipulasi serta alur pembentukan kebijakan kendali menggunakan Reinforcement Learning.
+
+Pada alur pertama, sistem diawali dengan proses Deteksi Warna dan Pose Balok menggunakan kamera RGB-D. Tahap ini bertujuan memperoleh informasi mengenai identitas warna setiap sisi balok serta block pose yang meliputi posisi dan orientasi balok. Informasi tersebut kemudian menjadi masukan bagi modul Affordance-Based Action Planning untuk menentukan strategi manipulasi berdasarkan kondisi balok saat ini dan orientasi target yang ingin dicapai. Keluaran dari modul ini berupa action sequence, yaitu urutan primitive action yang akan digunakan untuk mengubah orientasi balok.
+
+Pada alur kedua, proses diawali dengan Imitation Learning untuk memperoleh data demonstrasi manipulasi yang digunakan sebagai dasar pelatihan. Data tersebut selanjutnya digunakan pada proses Reinforcement Learning untuk menghasilkan RL Policy yang mampu mengendalikan gerakan Cognitive Robotic Hand dalam melaksanakan aksi manipulasi yang telah direncanakan.
+
+Tahap akhir merupakan proses Robotic Hand dan Evaluasi, yaitu integrasi antara action sequence yang dihasilkan oleh modul Affordance-Based Action Planning dengan RL Policy. Pada tahap ini, RL Policy mengeksekusi action sequence menggunakan Cognitive Robotic Hand sehingga balok dapat dimanipulasi dari initial pose menuju goal pose. Selanjutnya, hasil manipulasi dievaluasi menggunakan parameter yang telah ditentukan, seperti Detection Accuracy, Planning Accuracy, Success Rate, Orientation Error, dan Execution Time.
+
+Dengan skema tersebut, setiap modul dapat dievaluasi secara individual maupun sebagai satu sistem yang terintegrasi. Pendekatan ini memudahkan proses identifikasi apabila terjadi kesalahan pada salah satu modul serta memastikan bahwa keseluruhan sistem mampu melakukan in-hand manipulation sesuai dengan tujuan penelitian.
+
+\subsection{Parameter Pengujian}
+Parameter pengujian terdiri atas parameter masukan (input) dan parameter evaluasi. Parameter masukan merupakan kondisi yang divariasikan selama pengujian, sedangkan parameter evaluasi digunakan untuk mengukur performa setiap modul pada sistem.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameter Masukan Pengujian}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|c|c|}
+\hline
+No & Parameter & Keterangan & Variasi \\ \hline
+1 & Initial Pose & Orientasi awal balok sebelum manipulasi & 24 \\ \hline
+2 & Goal Pose & Orientasi target yang ingin dicapai & 6 \\ \hline
+3 & Posisi Balok & Posisi balok terhadap robotic hand & Tengah Robot \\ \hline
+4 & Jarak Kamera & Jarak antara kamera RGB-D dan objek & 50 cm \\ \hline
+5 & Primitive Action & Aksi manipulasi yang tersedia & Roll, Pitch, Yaw \\ \hline
+\end{tabular}
+\end{table}
+
+Parameter evaluasi yang digunakan pada penelitian ini disesuaikan dengan tujuan masing-masing skenario pengujian.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameter Evaluasi Pengujian}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|}
+\hline
+Parameter Evaluasi & Keterangan \\ \hline
+Detection Accuracy & Persentase keberhasilan sistem mengenali sisi balok dan block pose \\ \hline
+Planning Accuracy & Persentase kesesuaian action sequence terhadap target orientasi \\ \hline
+Planning Time & Waktu yang dibutuhkan sistem menghasilkan action sequence \\ \hline
+Success Rate & Persentase keberhasilan robot mencapai goal pose \\ \hline
+Orientation Error & Selisih orientasi akhir balok terhadap goal pose \\ \hline
+Execution Time & Waktu yang dibutuhkan robot menyelesaikan manipulasi \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Skenario Pengujian}
+\noindent\textbf{1.\ Pengujian Persepsi Visual dan Block Pose Recognition}\par
+Skenario pertama bertujuan mengevaluasi kemampuan sistem persepsi visual dalam mengenali setiap sisi balok menggunakan kamera RGB-D. Informasi citra RGB digunakan untuk mendeteksi warna dan motif pada setiap sisi balok, sedangkan informasi kedalaman digunakan untuk memperoleh posisi objek terhadap Cognitive Robotic Hand. Berdasarkan kedua informasi tersebut, sistem menentukan block pose yang selanjutnya digunakan sebagai masukan pada proses manipulasi. Pengujian dilakukan dengan memberikan variasi initial pose, posisi balok, dan jarak kamera. Kinerja sistem dievaluasi menggunakan Detection Accuracy untuk mengetahui kemampuan sistem dalam mengenali orientasi balok secara konsisten.
+
+\medskip\noindent\textbf{2.\ Pengujian Affordance-Based Action Planning}\par
+Skenario kedua bertujuan mengevaluasi kemampuan modul Affordance-Based Action Planning dalam menentukan strategi manipulasi berdasarkan initial pose dan goal pose balok. Informasi block pose yang diperoleh dari sistem persepsi digunakan sebagai masukan untuk menghasilkan action sequence yang terdiri atas kombinasi primitive action, seperti Roll, Pitch, dan Yaw. Kinerja modul dievaluasi menggunakan Planning Accuracy, yaitu tingkat kesesuaian action sequence yang dihasilkan terhadap perubahan orientasi yang diharapkan, serta Planning Time yang menunjukkan waktu komputasi dalam menghasilkan strategi manipulasi.
+
+\medskip\noindent\textbf{3.\ Pengujian Reinforcement Learning}\par
+Skenario ketiga bertujuan mengevaluasi kemampuan Reinforcement Learning Policy dalam mengeksekusi action sequence yang telah ditentukan oleh modul Affordance-Based Action Planning. Selama proses manipulasi, robot diharapkan mampu mempertahankan objek tetap berada dalam genggaman hingga mencapai orientasi target. Evaluasi dilakukan menggunakan Success Rate, Orientation Error, dan Execution Time. Ketiga parameter tersebut digunakan untuk mengetahui tingkat keberhasilan manipulasi, ketepatan orientasi akhir balok terhadap goal pose, serta waktu yang dibutuhkan robot untuk menyelesaikan manipulasi.
+
+\medskip\noindent\textbf{4.\ Pengujian Integrasi Sistem}\par
+Skenario keempat bertujuan mengevaluasi performa keseluruhan sistem melalui integrasi antara sistem persepsi visual, Block Pose Recognition, Affordance-Based Action Planning, Reinforcement Learning Policy, dan Cognitive Robotic Hand. Pengujian dilakukan pada berbagai kombinasi initial pose dan goal pose untuk memastikan seluruh modul bekerja secara terpadu. Keberhasilan sistem dievaluasi menggunakan Success Rate, Final Orientation Error, dan Execution Time. Hasil pengujian ini menunjukkan kemampuan sistem dalam melakukan in-hand manipulation secara otonom mulai dari proses persepsi hingga objek berhasil mencapai orientasi target.
+
+\begin{table}[htbp]
+\centering
+\caption{Ringkasan Skenario Pengujian}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|>{\centering\arraybackslash}p{3.8cm}|>{\centering\arraybackslash}p{4.6cm}|>{\centering\arraybackslash}p{5.8cm}|}
+\hline
+Skenario & Modul yang Diuji & Parameter Evaluasi \\ \hline
+Persepsi Visual & RGB-D Vision \& Block Pose Recognition & Detection Accuracy \\ \hline
+Affordance-Based Action Planning & Planner & Planning Accuracy, Planning Time \\ \hline
+Reinforcement Learning & RL Policy & Success Rate, Orientation Error, Execution Time \\ \hline
+Integrasi Sistem & End-to-End System & Success Rate, Final Orientation Error, Execution Time \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Perencanaan Jadwal}
+Proyek akhir ini dilaksanakan berdasarkan tahapan kegiatan yang telah direncanakan secara sistematis, dimulai dari kegiatan studi literatur, analisis dan perancangan, implementasi, pengujian, hingga penyusunan laporan akhir. Jadwal pelaksanaan disusun sebagai acuan agar seluruh tahapan dapat berjalan secara terarah dan selesai sesuai dengan waktu yang telah ditentukan. Uraian mengenai tahapan kegiatan dan jadwal pelaksanaannya ditampilkan pada tabel di bawah ini.
+
+\begin{table}[htbp]
+\centering
+\caption{Tabel Perencanaan Jadwal}
+\renewcommand{\arraystretch}{1.25}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|*{13}{c|}}
+\hline
+\multirow{2}{*}{Kegiatan} & \multicolumn{13}{c|}{Bulan} \\ \cline{2-14}
+& 6 & 7 & 8 & 9 & 10 & 11 & 12 & 1 & 2 & 3 & 4 & 5 & 6 \\ \hline
+Studi Literatur & \gc{yellow} & \gc{yellow} & \gc{yellow} & \gc{yellow} & \gc{yellow} & & & & & & & & \\ \hline
+Perancangan Sistem & & \gc{brown!80!orange} & \gc{brown!80!orange} & \gc{brown!80!orange} & \gc{brown!80!orange} & \gc{brown!80!orange} & & & & & & & \\ \hline
+Pembuatan Sistem & & & \gc{magenta!60} & \gc{magenta!60} & \gc{magenta!60} & \gc{magenta!60} & \gc{magenta!60} & \gc{magenta!60} & \gc{magenta!60} & \gc{magenta!60} & & & \\ \hline
+Pengujian dan Analisa & & & & & \gc{green!60!lime} & \gc{green!60!lime} & \gc{green!60!lime} & \gc{green!60!lime} & \gc{green!60!lime} & \gc{green!60!lime} & \gc{green!60!lime} & \gc{green!60!lime} & \gc{green!60!lime} \\ \hline
+Pembuatan Laporan & & & & & & \gc{red} & \gc{red} & \gc{red} & \gc{red} & \gc{red} & \gc{red} & \gc{red} & \gc{red} \\ \hline
+\end{tabular}
+\end{table}
+
