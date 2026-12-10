@@ -1,0 +1,7 @@
+path: /home/haritammim/FinalProject/Vision/data/yolo
+train: images/train
+val: images/val
+kpt_shape: [9, 3]
+names:
+  0: kubus
+# keypoint: sudut---, sudut--+, sudut-+-, sudut-++, sudut+--, sudut+-+, sudut++-, sudut+++, pusat (kubus 50 mm, pose kanonik)

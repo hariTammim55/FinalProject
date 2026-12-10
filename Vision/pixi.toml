@@ -1,0 +1,22 @@
+[workspace]
+name = "vision"
+version = "0.1.0"
+description = "Pose kubus merah-putih: ArUco -> dataset tanpa marker -> training"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = "3.11.*"
+
+[pypi-dependencies]
+ultralytics = ">=8.4"
+onnxruntime-gpu = ">=1.30"
+opencv-python = ">=4.10"
+numpy = "*"
+nvidia-curand = ">=10.4.5.25, <11"
+onnx = ">=1.23.2, <2"
+pyrealsense2 = ">=2.59.2.11152, <3"
+
+[tasks]
+generate = { cmd = "python src/generate_cube.py", description = "1) Buat 6 sisi kubus ChArUco 3x3 (4x4_50, kotak 16.6mm, marker 13mm) + JSON + PDF A4" }
+app = { cmd = "python src/cube_app.py", description = "2) Satu aplikasi: tampilan kamera (pose 6D), kalibrasi stiker [k], preview [p], set acuan [a]" }
