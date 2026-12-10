@@ -44,7 +44,7 @@ TASK_ID = "MyHand_Reorient"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CHECKPOINT = (
   REPO_ROOT
-  / "logs/rsl_rl/wuji_reorient/2026-11-16_08-10-15_MyHand_Reorient/model_9996.pt"
+  / "logs/rsl_rl/wuji_reorient/2026-11-25_15-21-02_MyHand_Reorient/model_5600.pt"
 )
 AXES = {"roll": MY_HAND_TAG_ROLL_AXIS, "yaw": MY_HAND_TAG_YAW_AXIS, "pitch": MY_HAND_TAG_PITCH_AXIS}
 # Command turn index = 2 * axis + (0 for +90 deg, 1 for -90 deg).

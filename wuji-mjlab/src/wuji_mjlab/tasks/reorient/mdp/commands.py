@@ -9,7 +9,12 @@ from typing import TYPE_CHECKING, Any, Callable
 import torch
 from mjlab.entity import Entity
 from mjlab.managers.command_manager import CommandTerm, CommandTermCfg
-from mjlab.utils.lab_api.math import quat_error_magnitude, quat_inv, quat_mul
+from mjlab.utils.lab_api.math import (
+  quat_apply_inverse,
+  quat_error_magnitude,
+  quat_inv,
+  quat_mul,
+)
 
 from wuji_mjlab.tasks.reorient.mdp.command_visualization import (
   ReorientCommandVisualization,
@@ -170,6 +175,29 @@ class InHandReorientCommand(CommandTerm):
     self.metrics["goal_timer"] = torch.zeros(self.num_envs, device=self.device)
     self.metrics["in_success_window"] = torch.zeros(self.num_envs, device=self.device)
     self.metrics["window_timer"] = torch.zeros(self.num_envs, device=self.device)
+    # Optional "cube back in the middle" success condition (palm-plane distance
+    # of the cube from its spawn point, palm-normal axis left out).
+    self._center_plane = torch.ones(3, device=self.device)
+    self._center_plane[cfg.success_center_normal_axis] = 0.0
+    self._centered = torch.ones(self.num_envs, dtype=torch.bool, device=self.device)
+    if cfg.success_center_threshold is not None:
+      self.metrics["center_dist"] = torch.zeros(self.num_envs, device=self.device)
+    # Center-threshold curriculum (training): start loose and shrink toward
+    # success_center_threshold whenever the active turns succeed often enough.
+    self._center_thr = cfg.success_center_threshold
+    if (
+      cfg.success_center_threshold is not None
+      and cfg.success_center_threshold_start is not None
+      and cfg.axis_curriculum
+    ):
+      self._center_thr = max(
+        cfg.success_center_threshold_start, cfg.success_center_threshold
+      )
+    self._center_last_shrink = 0
+    if self._center_thr is not None:
+      self.metrics["curr_center_threshold"] = torch.zeros(
+        self.num_envs, device=self.device
+      )
     self._axis_metric_names = (
       cfg.goal_axis_names if cfg.goal_axes is not None else ()
     )
@@ -199,6 +227,28 @@ class InHandReorientCommand(CommandTerm):
   @property
   def goal_quat(self) -> torch.Tensor:
     return self.goal_quat_w
+
+  def center_distance(self, env_ids=slice(None)) -> torch.Tensor:
+    """Palm-plane distance (m) of the cube from the wrist tag (the origin of
+    the goal axes) or, with success_center_on_tag False, its spawn point."""
+    palm_quat = self.robot.data.body_link_pose_w[env_ids, self.palm_body_id, 3:7]
+    if self.cfg.success_center_on_tag:
+      center_w = self.robot.data.site_pos_w[env_ids, self.tag_site_id]
+    else:
+      center_w = (
+        self.object.data.default_root_state[env_ids, :3]
+        + self._env.scene.env_origins[env_ids]
+      )
+    offset = quat_apply_inverse(
+      palm_quat, self.object.data.root_link_pos_w[env_ids] - center_w
+    )
+    return torch.norm(offset * self._center_plane, dim=-1)
+
+  @property
+  def centered(self) -> torch.Tensor:
+    """True where the cube is within success_center_threshold of the middle
+    (always True when the threshold is None)."""
+    return self._centered
 
   def _update_metrics(self) -> None:
     self.metrics["goal_reach_count"] = self.goal_reach_count.float()
@@ -232,6 +282,8 @@ class InHandReorientCommand(CommandTerm):
           self.metrics[f"curr_given_up_{name}_{sign_name}"] = (
             given_up[2 * axis + s].expand(self.num_envs).clone()
           )
+    if self._center_thr is not None:
+      self.metrics["curr_center_threshold"].fill_(self._center_thr)
     self._visualization.update_status_gui(
       num_envs=self.num_envs,
       policy_status_for_env=self._policy_status_for_env,
@@ -328,6 +380,8 @@ class InHandReorientCommand(CommandTerm):
     keep only axis_min_weight; one recovering above axis_give_up_rate is
     weighted normally again."""
     cfg = self.cfg
+    if cfg.axis_give_up_steps is None:
+      return torch.zeros(6, dtype=torch.bool, device=self.device)
     grace_over = (
       self._curriculum_tick - self._turn_unlock_tick
     ) >= cfg.axis_give_up_steps
@@ -352,15 +406,24 @@ class InHandReorientCommand(CommandTerm):
     self._active_axis_count.fill_(float(self._num_active))
 
   def _axes_mastered(self) -> bool:
-    """Every active axis has at least one direction above the threshold.
+    """Every active axis has at least one direction above the threshold
+    (both directions with axis_unlock_both_directions), and the center
+    condition has reached its final threshold.
 
-    One direction is enough: three turns the other way give the same result
-    (e.g. pitch+90 = 3 x pitch-90), and cube_turn_planner can plan with it.
+    One direction is enough by default: three turns the other way give the
+    same result (e.g. pitch+90 = 3 x pitch-90), and cube_turn_planner can plan
+    with it.
     """
+    final = self.cfg.success_center_threshold
+    if self._center_thr is not None and self._center_thr > final:
+      return False
     ready = (self._turn_attempts >= self.cfg.axis_unlock_min_attempts) & (
       self.turn_success_rate >= self.cfg.axis_unlock_threshold
     )
-    axis_ready = ready.reshape(3, 2).any(dim=-1)
+    pairs = ready.reshape(3, 2)
+    axis_ready = (
+      pairs.all(dim=-1) if self.cfg.axis_unlock_both_directions else pairs.any(dim=-1)
+    )
     active_axes = torch.zeros(3, dtype=torch.bool, device=self.device)
     active_axes[list(self.active_axes)] = True
     # One host sync every axis_update_interval steps.
@@ -376,7 +439,36 @@ class InHandReorientCommand(CommandTerm):
       axis = self._axis_order[self._num_active]
       self._turn_unlock_tick[2 * axis : 2 * axis + 2] = float(self._curriculum_tick)
       self._num_active += 1
+    self._step_center_threshold()
     self._refresh_turn_weights()
+
+  @property
+  def center_threshold(self) -> float | None:
+    """Current center threshold (m) of the success condition."""
+    return self._center_thr
+
+  def _step_center_threshold(self) -> None:
+    """Shrink the center threshold by success_center_shrink_step once the
+    mean success rate of the active turns reaches success_center_shrink_rate
+    (at most once per success_center_shrink_cooldown steps)."""
+    cfg = self.cfg
+    final = cfg.success_center_threshold
+    if self._center_thr is None or self._center_thr <= final:
+      return
+    if (
+      self._curriculum_tick - self._center_last_shrink
+      < cfg.success_center_shrink_cooldown
+    ):
+      return
+    active = self._turn_active_mask() & (
+      self._turn_attempts >= cfg.axis_unlock_min_attempts
+    )
+    if not bool(active.any().item()):
+      return
+    mean_rate = float(self.turn_success_rate[active].mean().item())
+    if mean_rate >= cfg.success_center_shrink_rate:
+      self._center_thr = max(final, self._center_thr - cfg.success_center_shrink_step)
+      self._center_last_shrink = self._curriculum_tick
 
   def _snap_reference_to_cube(self, env_ids: torch.Tensor) -> None:
     """Use the cube's current orientation (snapped to 90 deg) as the reference."""
@@ -428,11 +520,20 @@ class InHandReorientCommand(CommandTerm):
       self.object.data.root_link_quat_w[selected], self.goal_quat_w[selected]
     )
     within_threshold = ori_err < self.cfg.success_threshold
+    # A goal counts as reached only when the cube is also back in the middle.
+    if self._center_thr is not None:
+      center_dist = self.center_distance(selected)
+      centered = center_dist < self._center_thr
+      self.metrics["center_dist"][selected] = center_dist
+    else:
+      centered = torch.ones_like(within_threshold)
+    self._centered[selected] = centered
+    success_pose = within_threshold & centered
 
     approaching_mask = ~self.in_success_window[selected]
     hold_counter = self.hold_counter[selected]
     hold_counter = torch.where(
-      approaching_mask & within_threshold,
+      approaching_mask & success_pose,
       hold_counter + 1,
       torch.where(approaching_mask, torch.zeros_like(hold_counter), hold_counter),
     )
@@ -635,9 +736,13 @@ class InHandReorientCommandCfg(CommandTermCfg):
   axis_unlock_threshold: float = 0.5
   """Unlock the next axis once every active axis has at least one direction
   (+90 or -90) with this success rate."""
-  axis_give_up_steps: int = 60_000
+  axis_unlock_both_directions: bool = False
+  """Require BOTH directions (+90 and -90) of every active axis above
+  axis_unlock_threshold before unlocking the next axis."""
+  axis_give_up_steps: int | None = 60_000
   """Grace period (env steps) after an axis is unlocked before its turns can
-  be judged impossible (60k = 1500 iterations at 40 steps per iteration)."""
+  be judged impossible (60k = 1500 iterations at 40 steps per iteration).
+  None disables give-up: every active turn keeps its failure-based weight."""
   axis_give_up_rate: float = 0.05
   """After the grace period, a turn below this success rate is sampled only
   with axis_min_weight instead of being practised the most."""
@@ -649,6 +754,25 @@ class InHandReorientCommandCfg(CommandTermCfg):
   """Sampling weight floor so already-mastered turns are still practised."""
   axis_update_interval: int = 50
   """Steps between unlock checks / sampling-weight refreshes."""
+  success_center_threshold: float | None = None
+  """If set (m), a goal counts as reached only while the cube is also within
+  this palm-plane distance of the center (see success_center_on_tag), i.e.
+  turn the cube, then bring it back to the center. None = orientation only."""
+  success_center_normal_axis: int = 0
+  """Palm-frame axis left out of the center distance (the palm normal)."""
+  success_center_threshold_start: float | None = None
+  """Training only (axis_curriculum on): start the center threshold here and
+  shrink it to success_center_threshold. None = fixed threshold."""
+  success_center_shrink_step: float = 0.005
+  """Amount (m) the center threshold shrinks per step of its curriculum."""
+  success_center_shrink_rate: float = 0.5
+  """Mean success rate of the active turns needed to shrink it."""
+  success_center_shrink_cooldown: int = 4000
+  """Min env steps between shrinks (4000 = 100 iterations), so the success
+  rate reflects the new threshold before the next one."""
+  success_center_on_tag: bool = True
+  """Center = the wrist tag site (origin of the roll/yaw/pitch goal axes);
+  False = the cube's spawn point."""
   goal_timeout_s: float | None = None
   """Abandon a goal not reached within this many seconds (counted as a failed
   attempt) and sample a new one from the cube's current orientation. None

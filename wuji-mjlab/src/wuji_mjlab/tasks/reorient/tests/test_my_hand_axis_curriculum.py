@@ -189,6 +189,34 @@ class TestAxisCurriculum:
     cmd._update_command()
     assert not cmd.given_up_turns[yaw_neg]
 
+  def test_give_up_disabled(self):
+    cmd = _make_command(axis_give_up_steps=None)
+    cmd._turn_attempts[2 * YAW + 1] = 100.0
+    for _ in range(5):
+      cmd._update_command()
+    assert not cmd.given_up_turns.any()
+
+  def test_both_directions_required_to_unlock(self):
+    cmd = _make_command(axis_unlock_both_directions=True, axis_unlock_threshold=0.8)
+    cmd._turn_attempts[:] = 100.0
+    cmd._turn_successes[2 * YAW] = 90.0
+    cmd._turn_successes[2 * YAW + 1] = 70.0
+    cmd._update_command()
+    assert cmd.active_axes == (YAW,)
+    cmd._turn_successes[2 * YAW + 1] = 85.0
+    cmd._update_command()
+    assert cmd.active_axes == (YAW, PITCH)
+
+  def test_unlock_waits_for_final_center_threshold(self):
+    cmd = _make_command()
+    cmd.cfg.success_center_threshold = 0.015
+    cmd._center_thr = 0.03
+    cmd._turn_attempts[:] = 100.0
+    cmd._turn_successes[:] = 90.0
+    assert not cmd._axes_mastered()
+    cmd._center_thr = 0.015
+    assert cmd._axes_mastered()
+
 
 class TestGoalTimeout:
   def test_unreached_goal_is_replaced_after_timeout(self):

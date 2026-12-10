@@ -9,7 +9,7 @@ from mjlab.entity import Entity
 from mjlab.managers.manager_base import ManagerTermBase
 from mjlab.managers.scene_entity_config import SceneEntityCfg
 from mjlab.sensor import ContactSensor
-from mjlab.utils.lab_api.math import quat_error_magnitude
+from mjlab.utils.lab_api.math import quat_apply_inverse, quat_error_magnitude
 
 from wuji_mjlab.tasks.reorient.mdp.runtime_state import (
   get_fingertip_contact_binding,
@@ -325,6 +325,64 @@ def site_object_proximity(
   cube = env.scene[object_name].data.root_link_pos_w.unsqueeze(1)
   gap = (torch.norm(site - cube, dim=-1) - surface_offset).clamp(min=0.0)
   return torch.exp(-gap / std).mean(dim=-1)
+
+
+class ObjectCenterReward(ManagerTermBase):
+  """exp(-d / std), d = in-palm-plane distance of the cube from its spawn point.
+
+  The spawn point (the object's default root position) is the "center" of
+  the hand. Rotating the cube makes it drift (e.g. toward the pinky), and
+  after a few turns it ends up at the edge of the palm; this pulls it back.
+  The distance is measured in the palm frame with the palm-normal axis left
+  out, so only the sideways position counts (the cube rests lower than it
+  spawns). With ``success_window_only`` the reward is paid only once the
+  turn is done: while the orientation is within the success threshold (the
+  cube may still be off-center, which with the command's
+  success_center_threshold blocks the success) or in the success window,
+  i.e. "after the turn, bring the cube back to the middle".
+  """
+
+  def __init__(self, cfg, env):
+    super().__init__(env)
+    robot: Entity = env.scene[cfg.params.get("robot_name", "robot")]
+    palm_ids, _ = robot.find_bodies(cfg.params.get("palm_body", ".*_palm_link"))
+    if len(palm_ids) != 1:
+      raise ValueError(f"ObjectCenterReward: expected one palm body, got {palm_ids}")
+    self._robot = robot
+    self._palm_id = palm_ids[0]
+    self._object: Entity = env.scene[cfg.params.get("object_name", "object")]
+    self._std = float(cfg.params.get("std", 0.02))
+    self._window_only = bool(cfg.params.get("success_window_only", False))
+    self._command_name = cfg.params.get("command_name", "reorient_command")
+    # center_site (e.g. ".*_wrist_tag"): measure from that site instead of
+    # the spawn point.
+    site = cfg.params.get("center_site")
+    self._tag_id = None
+    if site is not None:
+      site_ids, _ = robot.find_sites(site)
+      if len(site_ids) != 1:
+        raise ValueError(f"ObjectCenterReward: expected one site, got {site_ids}")
+      self._tag_id = site_ids[0]
+    plane = torch.ones(3, device=env.device)
+    plane[int(cfg.params.get("normal_axis", 0))] = 0.0
+    self._plane = plane
+
+  def distance(self, env) -> torch.Tensor:
+    """In-plane distance (m) of the cube from the center, palm frame."""
+    palm_quat = self._robot.data.body_link_pose_w[:, self._palm_id, 3:7]
+    if self._tag_id is not None:
+      center_w = self._robot.data.site_pos_w[:, self._tag_id]
+    else:
+      center_w = self._object.data.default_root_state[:, :3] + env.scene.env_origins
+    offset = quat_apply_inverse(palm_quat, self._object.data.root_link_pos_w - center_w)
+    return torch.norm(offset * self._plane, dim=-1)
+
+  def __call__(self, env, **_params) -> torch.Tensor:
+    reward = torch.exp(-self.distance(env) / self._std)
+    if self._window_only:
+      cmd = env.command_manager.get_term(self._command_name)
+      reward = reward * (cmd.in_success_window | cmd.within_threshold).float()
+    return reward
 
 
 def sensor_contact_found(env, sensor_name: str) -> torch.Tensor:

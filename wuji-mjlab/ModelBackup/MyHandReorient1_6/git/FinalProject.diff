@@ -1,0 +1,575 @@
+--- git commit ---
+c5ad1b1a5a8d89bd9c0ef9f3e6f851cbc9cca5a9
+
+
+--- git status ---
+On branch my_RL
+Your branch is up to date with 'origin/my_RL'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   wuji-mjlab/scripts/play_single_turn.py
+	modified:   wuji-mjlab/src/wuji_mjlab/tasks/reorient/config/my_hand/env_cfgs.py
+	modified:   wuji-mjlab/src/wuji_mjlab/tasks/reorient/mdp/commands.py
+	modified:   wuji-mjlab/src/wuji_mjlab/tasks/reorient/mdp/rewards.py
+	modified:   wuji-mjlab/src/wuji_mjlab/tasks/reorient/tests/test_my_hand_thumb_action_range.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	Vision/
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/wuji-mjlab/scripts/play_single_turn.py b/wuji-mjlab/scripts/play_single_turn.py
+index 33921ca..7864766 100644
+--- a/wuji-mjlab/scripts/play_single_turn.py
++++ b/wuji-mjlab/scripts/play_single_turn.py
+@@ -44,7 +44,7 @@ TASK_ID = "MyHand_Reorient"
+ REPO_ROOT = Path(__file__).resolve().parents[1]
+ DEFAULT_CHECKPOINT = (
+   REPO_ROOT
+-  / "logs/rsl_rl/wuji_reorient/2026-11-16_08-10-15_MyHand_Reorient/model_9996.pt"
++  / "logs/rsl_rl/wuji_reorient/2026-11-25_12-52-51_MyHand_Reorient/model_9200.pt"
+ )
+ AXES = {"roll": MY_HAND_TAG_ROLL_AXIS, "yaw": MY_HAND_TAG_YAW_AXIS, "pitch": MY_HAND_TAG_PITCH_AXIS}
+ # Command turn index = 2 * axis + (0 for +90 deg, 1 for -90 deg).
+diff --git a/wuji-mjlab/src/wuji_mjlab/tasks/reorient/config/my_hand/env_cfgs.py b/wuji-mjlab/src/wuji_mjlab/tasks/reorient/config/my_hand/env_cfgs.py
+index d027de4..a6351f2 100644
+--- a/wuji-mjlab/src/wuji_mjlab/tasks/reorient/config/my_hand/env_cfgs.py
++++ b/wuji-mjlab/src/wuji_mjlab/tasks/reorient/config/my_hand/env_cfgs.py
+@@ -84,19 +84,22 @@ MY_HAND_AXIS_UNLOCK_ORDER = (
+   MY_HAND_TAG_PITCH_AXIS,
+   MY_HAND_TAG_ROLL_AXIS,
+ )
+-# 2 = yaw and pitch active from the start; roll unlocks once both pass
+-# MY_HAND_AXIS_UNLOCK_THRESHOLD (immediately when resuming from model_4999.pt
+-# of run 2026-11-14_21-35-15). Use 1 for a fresh run.
+-MY_HAND_AXIS_INITIAL_UNLOCKED = 2
++# Number of axes (in MY_HAND_AXIS_UNLOCK_ORDER) active from the start.
++# 3 = yaw, pitch and roll all trained together from iteration 0; the
++# curriculum then only reweights turns (failing turns sampled more, stuck
++# ones dropped by the give-up rule). 1 = staged: yaw, then pitch, then roll.
++MY_HAND_AXIS_INITIAL_UNLOCKED = 3  # resume from 04-02-06 (all axes unlocked); 1 for from scratch
+ # An axis counts as mastered once ONE of its directions succeeds this often
+ # (the other direction = 3 turns this way, see cube_turn_planner).
+ MY_HAND_AXIS_UNLOCK_THRESHOLD = 0.5
+ # Give-up: a direction still below GIVE_UP_RATE success GIVE_UP_ITERS after
+-# its axis unlocked is sampled only at the weight floor. Disabled (rate 0.0)
+-# for this stage so pitch+90 keeps being practised the most; set 0.05 to let
+-# the curriculum drop directions the hand cannot do.
++# its axis unlocked is sampled only at the weight floor (it recovers once it
++# climbs back above the rate). With 0.0 (disabled) run 2026-11-24_13-11-08
++# spent ~44% of its goals on roll+90 at 0% success (each a 15 s timeout).
++# Old Run 1 had roll+90 at ~30% within ~100 iters of unlocking, well above
++# 0.05, so this only drops a direction that is truly stuck.
+ MY_HAND_AXIS_GIVE_UP_ITERS = 1500
+-MY_HAND_AXIS_GIVE_UP_RATE = 0.0
++MY_HAND_AXIS_GIVE_UP_RATE = 0.05
+ # Unreached goals are abandoned after this long (first run: envs stuck on an
+ # impossible pitch+90 goal spent ~800 of 1000 steps on it). A successful
+ # quarter-turn should take well under this.
+@@ -157,6 +160,67 @@ MY_HAND_ACTION_CENTER = {
+ # exp(-gap/2 cm), so it pays ~0.08 at 5 cm and 1.0 on the cube. Kept well below
+ # orientation_progress (20) so holding the cube still is not worth it.
+ MY_HAND_THUMB_REACH_WEIGHT = 0.5
++# Index fingertip (Index_PIP_Link = right_finger2_link4) on the cube. Run
++# 2026-11-24_21-08-42 (model_7400) manipulated with thumb + PINKY tips (tip
++# contact: thumb 36%, pinky 30%, index 3%) while index/middle/ring only
++# cradled the cube with their middle links; the deleted older model used
++# thumb + index + ring. tip_contact pays for any 2 tips, so this extra term
++# makes the thumb-index pinch the better-paid option. Same scale as
++# thumb_contact (1.0 per second at full contact).
++MY_HAND_INDEX_CONTACT_WEIGHT = 1.0
++# index_contact alone did nothing: after 1000 iters (7500 -> 8500 of run
++# 2026-11-25_01-53-15) index tip contact stayed at 3.7% and pinky tip contact
++# rose 31% -> 52%. The index tip sat ~6.3 cm from the cube (median; within
++# 1 cm only 1.8% of the time) although a kinematic sweep shows it can reach
++# the cube surface, so the sparse contact term was almost never paid and gave
++# no gradient. Same fix as the thumb: dense pull exp(-gap / 2 cm) of the index
++# tip toward the cube (pays ~0.04 at the current 6.3 cm, 1.0 on the cube).
++MY_HAND_INDEX_REACH_WEIGHT = 1.0
++# Target strategy: thumb + index + RING tips manipulate (like the deleted
++# older model); middle and pinky only support. The ring tip gets the same
++# contact + dense reach terms as the index (model_8500: ring tip median gap
++# 7.9 cm, kinematically it can reach ~1 cm into the cube face).
++MY_HAND_RING_CONTACT_WEIGHT = 1.0
++MY_HAND_RING_REACH_WEIGHT = 1.0
++# Pinky fingertip on the cube is penalized (per second of contact), so the
++# thumb-pinky pinch is no longer as good as thumb-index-ring. -0.5 did not
++# change an already-trained thumb-pinky policy (run 2026-11-25_03-08-32,
++# 8750 -> 9400: pinky tip contact 54% -> 58%, index 4%, ring 5%), so the
++# fresh run that should form the thumb-index-ring grasp from the start uses
++# a stronger -1.0.
++MY_HAND_PINKY_CONTACT_WEIGHT = -1.0
++# tip_contact pays up to this many fingertips on the cube (any fingers):
++# 3 = thumb + index + ring.
++MY_HAND_TARGET_TIPS = 3
++# Fingers kept near their reset pose by hand_pose. Thumb, index and ring are
++# left out: reaching the cube needs them well past the reset pose (index /
++# ring ~0.8-0.9 rad MCP, ~1.2-1.3 rad PIP+DIP vs 0.60 / 0.45 at reset), which
++# hand_pose would penalize.
++MY_HAND_HAND_POSE_JOINTS = (".*_finger[35]_joint.*",)
++# Bring the cube back to the middle of the hand (the wrist tag, see
++# MY_HAND_CUBE_CENTER_SITE, in the palm plane): exp(-d / 2 cm), 1.0 at the center, ~0.37 at 2 cm, ~0.08 at 5 cm.
++#  - cube_center: always on, small, so the cube does not drift to the edge
++#    of the palm over several turns. Kept well below orientation_progress
++#    (20) so it never pays to keep the cube still instead of turning it.
++#  - cube_center_after_turn: only in the success window (goal reached, the
++#    ~1 s before the next goal), i.e. "after the turn, re-center the cube".
++MY_HAND_CUBE_CENTER_STD_M = 0.02
++MY_HAND_CUBE_CENTER_WEIGHT = 0.5
++MY_HAND_CUBE_CENTER_AFTER_TURN_WEIGHT = 2.0
++# The "center" is the wrist tag (yellow square on the palm), the origin of the
++# roll/yaw/pitch goal axes; only the palm-plane offset counts (the tag lies on
++# the palm surface, the cube rests above it). It sits ~2.1 cm from the cube
++# spawn point (palm frame x 2.6 vs 1.0 cm, z -5.6 vs -6.9 cm).
++MY_HAND_CUBE_CENTER_SITE = ".*_wrist_tag"
++# A turn counts as successful only when the cube is ALSO back in the middle:
++# orientation within MY_HAND_SUCCESS_THRESHOLD and palm-plane distance from
++# the wrist tag below this, held for success_hold_steps.
++# Logged as Metrics/reorient_command/center_dist. None = orientation only.
++MY_HAND_SUCCESS_CENTER_THRESHOLD_M = 0.015
++# Optional loose start for training (shrinks 0.5 cm per step to the value
++# above once the active turns reach a mean 50% success). None = fixed
++# threshold from the first iteration.
++MY_HAND_SUCCESS_CENTER_THRESHOLD_START_M = None
+ 
+ 
+ def _add_wrist_tag(base_spec_fn: Callable[[], mujoco.MjSpec]) -> mujoco.MjSpec:
+@@ -226,9 +290,13 @@ def my_hand_reorient_env_cfg(
+     cmd.axis_unlock_threshold = MY_HAND_AXIS_UNLOCK_THRESHOLD
+     cmd.axis_give_up_steps = MY_HAND_AXIS_GIVE_UP_ITERS * _STEPS_PER_ITER
+     cmd.axis_give_up_rate = MY_HAND_AXIS_GIVE_UP_RATE
++    cmd.success_center_threshold_start = MY_HAND_SUCCESS_CENTER_THRESHOLD_START_M
+   cmd.goal_timeout_s = MY_HAND_GOAL_TIMEOUT_S
+   # Looser success window for the first successes (Wuji uses 0.2 rad).
+   cmd.success_threshold = MY_HAND_SUCCESS_THRESHOLD
++  # ...and the cube must be back in the middle (see MY_HAND_SUCCESS_CENTER_*).
++  cmd.success_center_threshold = MY_HAND_SUCCESS_CENTER_THRESHOLD_M
++  cmd.success_center_normal_axis = MY_HAND_PALM_NORMAL_AXIS
+   # Start the cube face-aligned too (with ~5 deg noise), otherwise a randomly
+   # dropped cube settles at an arbitrary yaw and "90 deg" goals are not 90 deg.
+   cfg.events["reset_object_pose"].params["orientation_mode"] = "cube_90"
+@@ -246,44 +314,78 @@ def my_hand_reorient_env_cfg(
+   )
+   # Exploration noise is penalized as "non-smooth" motion; Wuji's -1.0 made
+   # action_rate the largest negative term for this hand and discouraged moving.
+-  cfg.rewards["action_rate"].weight = -1.0
++  # -0.3 = old Run 1 (reward ~1400, all six turns ~96%); Run 2 used -0.6 for
++  # smoother motion. -1.0 (run 2026-11-24_13-11-08) left roll+90 at 0%.
++  cfg.rewards["action_rate"].weight = -0.3
+   # Without abduction the palm only supports the cube; rotating it needs
+-  # fingertips pushing on it. Rewards up to 2 tips in contact (not a clamp).
++  # fingertips pushing on it. Rewards up to MY_HAND_TARGET_TIPS tips in
++  # contact (not a clamp).
+   cfg.rewards["tip_contact"] = RewardTermCfg(
+     func=mdp.TipContactReward,
+     weight=1.0,
+     params={
+       "robot_cfg": SceneEntityCfg("robot", site_names=(".*_finger[1-5]_tip",)),
+       "sensor_cfg": SceneEntityCfg("tip_object_contact"),
+-      "target_tips": 2,
++      "target_tips": MY_HAND_TARGET_TIPS,
+     },
+   )
+-  # Thumb tip on the cube (see MY_HAND_THUMB_CONTACT_WEIGHT).
+-  cfg.scene.sensors = tuple(cfg.scene.sensors) + (
++  # Per-fingertip cube contact (distal link on the cube) and dense reach
++  # (tip site toward the cube surface) terms. finger number: 1 thumb,
++  # 2 index, 4 ring, 5 pinky; reach weight None = no reach term.
++  finger_terms = {
++    "thumb": (1, MY_HAND_THUMB_CONTACT_WEIGHT, MY_HAND_THUMB_REACH_WEIGHT),
++    "index": (2, MY_HAND_INDEX_CONTACT_WEIGHT, MY_HAND_INDEX_REACH_WEIGHT),
++    "ring": (4, MY_HAND_RING_CONTACT_WEIGHT, MY_HAND_RING_REACH_WEIGHT),
++    "pinky": (5, MY_HAND_PINKY_CONTACT_WEIGHT, None),
++  }
++  cfg.scene.sensors = tuple(cfg.scene.sensors) + tuple(
+     ContactSensorCfg(
+-      name="thumb_object_contact",
++      name=f"{name}_object_contact",
+       primary=ContactMatch(
+-        mode="body", pattern=".*_finger1_link4", entity="robot"
++        mode="body", pattern=f".*_finger{finger}_link4", entity="robot"
+       ),
+       secondary=ContactMatch(mode="body", pattern="cube", entity="object"),
+       fields=("found",),
+       reduce="netforce",
+       num_slots=1,
+-    ),
++    )
++    for name, (finger, _, _) in finger_terms.items()
+   )
+-  cfg.rewards["thumb_contact"] = RewardTermCfg(
+-    func=mdp.sensor_contact_found,
+-    weight=MY_HAND_THUMB_CONTACT_WEIGHT,
+-    params={"sensor_name": "thumb_object_contact"},
++  for name, (finger, contact_weight, reach_weight) in finger_terms.items():
++    cfg.rewards[f"{name}_contact"] = RewardTermCfg(
++      func=mdp.sensor_contact_found,
++      weight=contact_weight,
++      params={"sensor_name": f"{name}_object_contact"},
++    )
++    if reach_weight is not None:
++      cfg.rewards[f"{name}_reach"] = RewardTermCfg(
++        func=mdp.site_object_proximity,
++        weight=reach_weight,
++        params={
++          "robot_cfg": SceneEntityCfg(
++            "robot", site_names=(f".*_finger{finger}_tip",)
++          ),
++          "surface_offset": 0.027,  # merah_putih cube half size
++          "std": 0.02,
++        },
++      )
++  # Cube back to the middle of the hand (see MY_HAND_CUBE_CENTER_*).
++  center_params = {
++    "palm_body": ".*_palm_link",
++    "normal_axis": MY_HAND_PALM_NORMAL_AXIS,
++    "std": MY_HAND_CUBE_CENTER_STD_M,
++    "command_name": "reorient_command",
++    "center_site": MY_HAND_CUBE_CENTER_SITE,
++  }
++  cfg.rewards["cube_center"] = RewardTermCfg(
++    func=mdp.ObjectCenterReward,
++    weight=MY_HAND_CUBE_CENTER_WEIGHT,
++    params={**center_params, "success_window_only": False},
+   )
+-  cfg.rewards["thumb_reach"] = RewardTermCfg(
+-    func=mdp.site_object_proximity,
+-    weight=MY_HAND_THUMB_REACH_WEIGHT,
+-    params={
+-      "robot_cfg": SceneEntityCfg("robot", site_names=(".*_finger1_tip",)),
+-      "surface_offset": 0.027,  # merah_putih cube half size
+-      "std": 0.02,
+-    },
++  cfg.rewards["cube_center_after_turn"] = RewardTermCfg(
++    func=mdp.ObjectCenterReward,
++    weight=MY_HAND_CUBE_CENTER_AFTER_TURN_WEIGHT,
++    params={**center_params, "success_window_only": True},
+   )
+   # Wider thumb action range (see MY_HAND_ACTION_SCALE).
+   cfg.actions["joint_pos"].action_scale = MY_HAND_ACTION_SCALE
+@@ -291,8 +393,9 @@ def my_hand_reorient_env_cfg(
+   # hand_pose pulls every joint toward its reset pose; for the thumb that is
+   # the open pose away from the cube (CMC 2.0 would cost ~-0.5/s), so only
+   # fingers 2-5 keep it.
++  # Index and ring are left out too (see MY_HAND_HAND_POSE_JOINTS).
+   cfg.rewards["hand_pose"].params["asset_cfg"] = SceneEntityCfg(
+-    "robot", joint_names=(".*_finger[2-5]_joint.*",)
++    "robot", joint_names=MY_HAND_HAND_POSE_JOINTS
+   )
+   cfg.rewards["torque"].params["normalize_by_forcerange"] = True
+   cfg.rewards["torque"].weight = MY_HAND_TORQUE_WEIGHT
+diff --git a/wuji-mjlab/src/wuji_mjlab/tasks/reorient/mdp/commands.py b/wuji-mjlab/src/wuji_mjlab/tasks/reorient/mdp/commands.py
+index d5eb27a..f4a6536 100644
+--- a/wuji-mjlab/src/wuji_mjlab/tasks/reorient/mdp/commands.py
++++ b/wuji-mjlab/src/wuji_mjlab/tasks/reorient/mdp/commands.py
+@@ -9,7 +9,12 @@ from typing import TYPE_CHECKING, Any, Callable
+ import torch
+ from mjlab.entity import Entity
+ from mjlab.managers.command_manager import CommandTerm, CommandTermCfg
+-from mjlab.utils.lab_api.math import quat_error_magnitude, quat_inv, quat_mul
++from mjlab.utils.lab_api.math import (
++  quat_apply_inverse,
++  quat_error_magnitude,
++  quat_inv,
++  quat_mul,
++)
+ 
+ from wuji_mjlab.tasks.reorient.mdp.command_visualization import (
+   ReorientCommandVisualization,
+@@ -170,6 +175,29 @@ class InHandReorientCommand(CommandTerm):
+     self.metrics["goal_timer"] = torch.zeros(self.num_envs, device=self.device)
+     self.metrics["in_success_window"] = torch.zeros(self.num_envs, device=self.device)
+     self.metrics["window_timer"] = torch.zeros(self.num_envs, device=self.device)
++    # Optional "cube back in the middle" success condition (palm-plane distance
++    # of the cube from its spawn point, palm-normal axis left out).
++    self._center_plane = torch.ones(3, device=self.device)
++    self._center_plane[cfg.success_center_normal_axis] = 0.0
++    self._centered = torch.ones(self.num_envs, dtype=torch.bool, device=self.device)
++    if cfg.success_center_threshold is not None:
++      self.metrics["center_dist"] = torch.zeros(self.num_envs, device=self.device)
++    # Center-threshold curriculum (training): start loose and shrink toward
++    # success_center_threshold whenever the active turns succeed often enough.
++    self._center_thr = cfg.success_center_threshold
++    if (
++      cfg.success_center_threshold is not None
++      and cfg.success_center_threshold_start is not None
++      and cfg.axis_curriculum
++    ):
++      self._center_thr = max(
++        cfg.success_center_threshold_start, cfg.success_center_threshold
++      )
++    self._center_last_shrink = 0
++    if self._center_thr is not None:
++      self.metrics["curr_center_threshold"] = torch.zeros(
++        self.num_envs, device=self.device
++      )
+     self._axis_metric_names = (
+       cfg.goal_axis_names if cfg.goal_axes is not None else ()
+     )
+@@ -200,6 +228,28 @@ class InHandReorientCommand(CommandTerm):
+   def goal_quat(self) -> torch.Tensor:
+     return self.goal_quat_w
+ 
++  def center_distance(self, env_ids=slice(None)) -> torch.Tensor:
++    """Palm-plane distance (m) of the cube from the wrist tag (the origin of
++    the goal axes) or, with success_center_on_tag False, its spawn point."""
++    palm_quat = self.robot.data.body_link_pose_w[env_ids, self.palm_body_id, 3:7]
++    if self.cfg.success_center_on_tag:
++      center_w = self.robot.data.site_pos_w[env_ids, self.tag_site_id]
++    else:
++      center_w = (
++        self.object.data.default_root_state[env_ids, :3]
++        + self._env.scene.env_origins[env_ids]
++      )
++    offset = quat_apply_inverse(
++      palm_quat, self.object.data.root_link_pos_w[env_ids] - center_w
++    )
++    return torch.norm(offset * self._center_plane, dim=-1)
++
++  @property
++  def centered(self) -> torch.Tensor:
++    """True where the cube is within success_center_threshold of the middle
++    (always True when the threshold is None)."""
++    return self._centered
++
+   def _update_metrics(self) -> None:
+     self.metrics["goal_reach_count"] = self.goal_reach_count.float()
+     if "goal_timeouts" in self.metrics:
+@@ -232,6 +282,8 @@ class InHandReorientCommand(CommandTerm):
+           self.metrics[f"curr_given_up_{name}_{sign_name}"] = (
+             given_up[2 * axis + s].expand(self.num_envs).clone()
+           )
++    if self._center_thr is not None:
++      self.metrics["curr_center_threshold"].fill_(self._center_thr)
+     self._visualization.update_status_gui(
+       num_envs=self.num_envs,
+       policy_status_for_env=self._policy_status_for_env,
+@@ -376,8 +428,37 @@ class InHandReorientCommand(CommandTerm):
+       axis = self._axis_order[self._num_active]
+       self._turn_unlock_tick[2 * axis : 2 * axis + 2] = float(self._curriculum_tick)
+       self._num_active += 1
++    self._step_center_threshold()
+     self._refresh_turn_weights()
+ 
++  @property
++  def center_threshold(self) -> float | None:
++    """Current center threshold (m) of the success condition."""
++    return self._center_thr
++
++  def _step_center_threshold(self) -> None:
++    """Shrink the center threshold by success_center_shrink_step once the
++    mean success rate of the active turns reaches success_center_shrink_rate
++    (at most once per success_center_shrink_cooldown steps)."""
++    cfg = self.cfg
++    final = cfg.success_center_threshold
++    if self._center_thr is None or self._center_thr <= final:
++      return
++    if (
++      self._curriculum_tick - self._center_last_shrink
++      < cfg.success_center_shrink_cooldown
++    ):
++      return
++    active = self._turn_active_mask() & (
++      self._turn_attempts >= cfg.axis_unlock_min_attempts
++    )
++    if not bool(active.any().item()):
++      return
++    mean_rate = float(self.turn_success_rate[active].mean().item())
++    if mean_rate >= cfg.success_center_shrink_rate:
++      self._center_thr = max(final, self._center_thr - cfg.success_center_shrink_step)
++      self._center_last_shrink = self._curriculum_tick
++
+   def _snap_reference_to_cube(self, env_ids: torch.Tensor) -> None:
+     """Use the cube's current orientation (snapped to 90 deg) as the reference."""
+     tag_quat_w = self.robot.data.site_pose_w[env_ids, self.tag_site_id, 3:7]
+@@ -428,11 +509,20 @@ class InHandReorientCommand(CommandTerm):
+       self.object.data.root_link_quat_w[selected], self.goal_quat_w[selected]
+     )
+     within_threshold = ori_err < self.cfg.success_threshold
++    # A goal counts as reached only when the cube is also back in the middle.
++    if self._center_thr is not None:
++      center_dist = self.center_distance(selected)
++      centered = center_dist < self._center_thr
++      self.metrics["center_dist"][selected] = center_dist
++    else:
++      centered = torch.ones_like(within_threshold)
++    self._centered[selected] = centered
++    success_pose = within_threshold & centered
+ 
+     approaching_mask = ~self.in_success_window[selected]
+     hold_counter = self.hold_counter[selected]
+     hold_counter = torch.where(
+-      approaching_mask & within_threshold,
++      approaching_mask & success_pose,
+       hold_counter + 1,
+       torch.where(approaching_mask, torch.zeros_like(hold_counter), hold_counter),
+     )
+@@ -649,6 +739,25 @@ class InHandReorientCommandCfg(CommandTermCfg):
+   """Sampling weight floor so already-mastered turns are still practised."""
+   axis_update_interval: int = 50
+   """Steps between unlock checks / sampling-weight refreshes."""
++  success_center_threshold: float | None = None
++  """If set (m), a goal counts as reached only while the cube is also within
++  this palm-plane distance of the center (see success_center_on_tag), i.e.
++  turn the cube, then bring it back to the center. None = orientation only."""
++  success_center_normal_axis: int = 0
++  """Palm-frame axis left out of the center distance (the palm normal)."""
++  success_center_threshold_start: float | None = None
++  """Training only (axis_curriculum on): start the center threshold here and
++  shrink it to success_center_threshold. None = fixed threshold."""
++  success_center_shrink_step: float = 0.005
++  """Amount (m) the center threshold shrinks per step of its curriculum."""
++  success_center_shrink_rate: float = 0.5
++  """Mean success rate of the active turns needed to shrink it."""
++  success_center_shrink_cooldown: int = 4000
++  """Min env steps between shrinks (4000 = 100 iterations), so the success
++  rate reflects the new threshold before the next one."""
++  success_center_on_tag: bool = True
++  """Center = the wrist tag site (origin of the roll/yaw/pitch goal axes);
++  False = the cube's spawn point."""
+   goal_timeout_s: float | None = None
+   """Abandon a goal not reached within this many seconds (counted as a failed
+   attempt) and sample a new one from the cube's current orientation. None
+diff --git a/wuji-mjlab/src/wuji_mjlab/tasks/reorient/mdp/rewards.py b/wuji-mjlab/src/wuji_mjlab/tasks/reorient/mdp/rewards.py
+index c534017..c1fd1db 100644
+--- a/wuji-mjlab/src/wuji_mjlab/tasks/reorient/mdp/rewards.py
++++ b/wuji-mjlab/src/wuji_mjlab/tasks/reorient/mdp/rewards.py
+@@ -9,7 +9,7 @@ from mjlab.entity import Entity
+ from mjlab.managers.manager_base import ManagerTermBase
+ from mjlab.managers.scene_entity_config import SceneEntityCfg
+ from mjlab.sensor import ContactSensor
+-from mjlab.utils.lab_api.math import quat_error_magnitude
++from mjlab.utils.lab_api.math import quat_apply_inverse, quat_error_magnitude
+ 
+ from wuji_mjlab.tasks.reorient.mdp.runtime_state import (
+   get_fingertip_contact_binding,
+@@ -327,6 +327,64 @@ def site_object_proximity(
+   return torch.exp(-gap / std).mean(dim=-1)
+ 
+ 
++class ObjectCenterReward(ManagerTermBase):
++  """exp(-d / std), d = in-palm-plane distance of the cube from its spawn point.
++
++  The spawn point (the object's default root position) is the "center" of
++  the hand. Rotating the cube makes it drift (e.g. toward the pinky), and
++  after a few turns it ends up at the edge of the palm; this pulls it back.
++  The distance is measured in the palm frame with the palm-normal axis left
++  out, so only the sideways position counts (the cube rests lower than it
++  spawns). With ``success_window_only`` the reward is paid only once the
++  turn is done: while the orientation is within the success threshold (the
++  cube may still be off-center, which with the command's
++  success_center_threshold blocks the success) or in the success window,
++  i.e. "after the turn, bring the cube back to the middle".
++  """
++
++  def __init__(self, cfg, env):
++    super().__init__(env)
++    robot: Entity = env.scene[cfg.params.get("robot_name", "robot")]
++    palm_ids, _ = robot.find_bodies(cfg.params.get("palm_body", ".*_palm_link"))
++    if len(palm_ids) != 1:
++      raise ValueError(f"ObjectCenterReward: expected one palm body, got {palm_ids}")
++    self._robot = robot
++    self._palm_id = palm_ids[0]
++    self._object: Entity = env.scene[cfg.params.get("object_name", "object")]
++    self._std = float(cfg.params.get("std", 0.02))
++    self._window_only = bool(cfg.params.get("success_window_only", False))
++    self._command_name = cfg.params.get("command_name", "reorient_command")
++    # center_site (e.g. ".*_wrist_tag"): measure from that site instead of
++    # the spawn point.
++    site = cfg.params.get("center_site")
++    self._tag_id = None
++    if site is not None:
++      site_ids, _ = robot.find_sites(site)
++      if len(site_ids) != 1:
++        raise ValueError(f"ObjectCenterReward: expected one site, got {site_ids}")
++      self._tag_id = site_ids[0]
++    plane = torch.ones(3, device=env.device)
++    plane[int(cfg.params.get("normal_axis", 0))] = 0.0
++    self._plane = plane
++
++  def distance(self, env) -> torch.Tensor:
++    """In-plane distance (m) of the cube from the center, palm frame."""
++    palm_quat = self._robot.data.body_link_pose_w[:, self._palm_id, 3:7]
++    if self._tag_id is not None:
++      center_w = self._robot.data.site_pos_w[:, self._tag_id]
++    else:
++      center_w = self._object.data.default_root_state[:, :3] + env.scene.env_origins
++    offset = quat_apply_inverse(palm_quat, self._object.data.root_link_pos_w - center_w)
++    return torch.norm(offset * self._plane, dim=-1)
++
++  def __call__(self, env, **_params) -> torch.Tensor:
++    reward = torch.exp(-self.distance(env) / self._std)
++    if self._window_only:
++      cmd = env.command_manager.get_term(self._command_name)
++      reward = reward * (cmd.in_success_window | cmd.within_threshold).float()
++    return reward
++
++
+ def sensor_contact_found(env, sensor_name: str) -> torch.Tensor:
+   """1.0 while any primary of contact sensor ``sensor_name`` touches its secondary.
+ 
+diff --git a/wuji-mjlab/src/wuji_mjlab/tasks/reorient/tests/test_my_hand_thumb_action_range.py b/wuji-mjlab/src/wuji_mjlab/tasks/reorient/tests/test_my_hand_thumb_action_range.py
+index 5bfba65..95f8c8b 100644
+--- a/wuji-mjlab/src/wuji_mjlab/tasks/reorient/tests/test_my_hand_thumb_action_range.py
++++ b/wuji-mjlab/src/wuji_mjlab/tasks/reorient/tests/test_my_hand_thumb_action_range.py
+@@ -1,5 +1,7 @@
+ """MyHand_Reorient: thumb action range reaches the cube (per-joint scale/center)."""
+ 
++import re
++
+ import pytest
+ 
+ pytest.importorskip("mujoco_warp")
+@@ -37,7 +39,44 @@ def test_env_cfg_wires_thumb_terms():
+   assert act.action_scale is ec.MY_HAND_ACTION_SCALE
+   assert act.action_center is ec.MY_HAND_ACTION_CENTER
+   assert "thumb_reach" in cfg.rewards
+-  assert cfg.rewards["hand_pose"].params["asset_cfg"].joint_names == (
+-    ".*_finger[2-5]_joint.*",
+-  )
++  # hand_pose leaves out the manipulating fingers (thumb, index, ring) and
++  # keeps middle and pinky near their reset pose.
++  patterns = cfg.rewards["hand_pose"].params["asset_cfg"].joint_names
++  assert patterns == ec.MY_HAND_HAND_POSE_JOINTS
++  for finger, kept in ((1, False), (2, False), (3, True), (4, False), (5, True)):
++    name = f"right_finger{finger}_joint1"
++    assert any(re.fullmatch(p, name) for p in patterns) is kept, name
++
++
++def test_env_cfg_wires_thumb_index_ring_terms():
++  cfg = ec.my_hand_reorient_env_cfg(num_envs=4)
++  for name in ("thumb", "index", "ring"):
++    assert cfg.rewards[f"{name}_contact"].weight > 0
++    assert cfg.rewards[f"{name}_reach"].weight > 0
++  assert cfg.rewards["pinky_contact"].weight < 0
++  assert "pinky_reach" not in cfg.rewards
++  assert cfg.rewards["tip_contact"].params["target_tips"] == 3
++
++
++
++def test_env_cfg_requires_centered_cube_for_success():
++  cfg = ec.my_hand_reorient_env_cfg(num_envs=4)
++  cmd = cfg.commands["reorient_command"]
++  assert cmd.success_center_threshold == ec.MY_HAND_SUCCESS_CENTER_THRESHOLD_M
++  assert cmd.success_center_normal_axis == ec.MY_HAND_PALM_NORMAL_AXIS
++  play = ec.my_hand_reorient_env_cfg(play=True, num_envs=4)
++  assert play.commands["reorient_command"].success_center_threshold is not None
++
++
++def test_center_is_the_wrist_tag():
++  cfg = ec.my_hand_reorient_env_cfg(num_envs=4)
++  assert cfg.commands["reorient_command"].success_center_on_tag
++  for name in ("cube_center", "cube_center_after_turn"):
++    assert cfg.rewards[name].params["center_site"] == ec.MY_HAND_CUBE_CENTER_SITE
++
+ 
++def test_center_threshold_curriculum_only_in_training():
++  train = ec.my_hand_reorient_env_cfg(num_envs=4).commands["reorient_command"]
++  play = ec.my_hand_reorient_env_cfg(play=True, num_envs=4).commands["reorient_command"]
++  assert train.success_center_threshold_start == ec.MY_HAND_SUCCESS_CENTER_THRESHOLD_START_M
++  assert play.success_center_threshold_start is None

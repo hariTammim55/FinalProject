@@ -32,6 +32,9 @@ from wuji_mjlab.tasks.reorient.reorient_constants import (
 )
 from wuji_mjlab.tasks.reorient.reorient_env_cfg import make_reorient_env_cfg
 
+# Cube edge length (m). The merah_putih XML is 54 mm; this overrides it, and
+# the mass scales with the XML density (120 g @ 54 mm -> ~95 g @ 50 mm).
+MY_HAND_CUBE_EDGE_M = 0.050
 MY_HAND_ROOT_POS = (0.0, 0.0, 0.5)
 
 # Tilt the whole hand about world Y so gravity pulls the cube toward the thumb.
@@ -45,7 +48,7 @@ MY_HAND_ROOT_ROT = (math.cos(_tilt / 2), 0.0, math.sin(_tilt / 2), 0.0)
 
 # Cube spawn point, given relative to the hand root before tilting, then
 # rotated with the hand so it stays above the same spot on the fingers.
-_CUBE_OFFSET_FROM_ROOT = (-0.01, -0.075, 0.08)
+_CUBE_OFFSET_FROM_ROOT = (-0.0262, -0.0673, 0.0821)
 MY_HAND_CUBE_INIT_POS = (
   MY_HAND_ROOT_POS[0] + math.cos(_tilt) * _CUBE_OFFSET_FROM_ROOT[0]
   + math.sin(_tilt) * _CUBE_OFFSET_FROM_ROOT[2],
@@ -84,19 +87,21 @@ MY_HAND_AXIS_UNLOCK_ORDER = (
   MY_HAND_TAG_PITCH_AXIS,
   MY_HAND_TAG_ROLL_AXIS,
 )
-# 2 = yaw and pitch active from the start; roll unlocks once both pass
-# MY_HAND_AXIS_UNLOCK_THRESHOLD (immediately when resuming from model_4999.pt
-# of run 2026-11-14_21-35-15). Use 1 for a fresh run.
-MY_HAND_AXIS_INITIAL_UNLOCKED = 2
-# An axis counts as mastered once ONE of its directions succeeds this often
-# (the other direction = 3 turns this way, see cube_turn_planner).
-MY_HAND_AXIS_UNLOCK_THRESHOLD = 0.5
-# Give-up: a direction still below GIVE_UP_RATE success GIVE_UP_ITERS after
-# its axis unlocked is sampled only at the weight floor. Disabled (rate 0.0)
-# for this stage so pitch+90 keeps being practised the most; set 0.05 to let
-# the curriculum drop directions the hand cannot do.
-MY_HAND_AXIS_GIVE_UP_ITERS = 1500
-MY_HAND_AXIS_GIVE_UP_RATE = 0.0
+# Staged training, one manipulation at a time: yaw only, then yaw + pitch,
+# then yaw + pitch + roll (earlier axes stay in training so they are not
+# forgotten). 1 = start at yaw (from scratch); raise it only when resuming a
+# run that already passed a stage (curriculum state is not in checkpoints).
+MY_HAND_AXIS_INITIAL_UNLOCKED = 1
+# The next axis unlocks once BOTH directions (+90 and -90) of every active
+# axis succeed this often, with the cube back in the middle (the center
+# condition must have reached MY_HAND_SUCCESS_CENTER_THRESHOLD_M first).
+MY_HAND_AXIS_UNLOCK_THRESHOLD = 0.8
+MY_HAND_AXIS_UNLOCK_BOTH_DIRECTIONS = True
+# No give-up: no turn is dropped as "impossible"; a failing turn is sampled
+# more often until it is learned. (None disables it; previously 1500 iters
+# below 5% success dropped the turn to the weight floor.)
+MY_HAND_AXIS_GIVE_UP_ITERS = None
+MY_HAND_AXIS_GIVE_UP_RATE = 0.05
 # Unreached goals are abandoned after this long (first run: envs stuck on an
 # impossible pitch+90 goal spent ~800 of 1000 steps on it). A successful
 # quarter-turn should take well under this.
@@ -157,6 +162,67 @@ MY_HAND_ACTION_CENTER = {
 # exp(-gap/2 cm), so it pays ~0.08 at 5 cm and 1.0 on the cube. Kept well below
 # orientation_progress (20) so holding the cube still is not worth it.
 MY_HAND_THUMB_REACH_WEIGHT = 0.5
+# Index fingertip (Index_PIP_Link = right_finger2_link4) on the cube. Run
+# 2026-11-24_21-08-42 (model_7400) manipulated with thumb + PINKY tips (tip
+# contact: thumb 36%, pinky 30%, index 3%) while index/middle/ring only
+# cradled the cube with their middle links; the deleted older model used
+# thumb + index + ring. tip_contact pays for any 2 tips, so this extra term
+# makes the thumb-index pinch the better-paid option. Same scale as
+# thumb_contact (1.0 per second at full contact).
+MY_HAND_INDEX_CONTACT_WEIGHT = 1.0
+# index_contact alone did nothing: after 1000 iters (7500 -> 8500 of run
+# 2026-11-25_01-53-15) index tip contact stayed at 3.7% and pinky tip contact
+# rose 31% -> 52%. The index tip sat ~6.3 cm from the cube (median; within
+# 1 cm only 1.8% of the time) although a kinematic sweep shows it can reach
+# the cube surface, so the sparse contact term was almost never paid and gave
+# no gradient. Same fix as the thumb: dense pull exp(-gap / 2 cm) of the index
+# tip toward the cube (pays ~0.04 at the current 6.3 cm, 1.0 on the cube).
+MY_HAND_INDEX_REACH_WEIGHT = 1.0
+# Target strategy: thumb + index + RING tips manipulate (like the deleted
+# older model); middle and pinky only support. The ring tip gets the same
+# contact + dense reach terms as the index (model_8500: ring tip median gap
+# 7.9 cm, kinematically it can reach ~1 cm into the cube face).
+MY_HAND_RING_CONTACT_WEIGHT = 1.0
+MY_HAND_RING_REACH_WEIGHT = 1.0
+# Pinky fingertip on the cube is penalized (per second of contact), so the
+# thumb-pinky pinch is no longer as good as thumb-index-ring. -0.5 did not
+# change an already-trained thumb-pinky policy (run 2026-11-25_03-08-32,
+# 8750 -> 9400: pinky tip contact 54% -> 58%, index 4%, ring 5%), so the
+# fresh run that should form the thumb-index-ring grasp from the start uses
+# a stronger -1.0.
+MY_HAND_PINKY_CONTACT_WEIGHT = -1.0
+# tip_contact pays up to this many fingertips on the cube (any fingers):
+# 3 = thumb + index + ring.
+MY_HAND_TARGET_TIPS = 3
+# Fingers kept near their reset pose by hand_pose. Thumb, index and ring are
+# left out: reaching the cube needs them well past the reset pose (index /
+# ring ~0.8-0.9 rad MCP, ~1.2-1.3 rad PIP+DIP vs 0.60 / 0.45 at reset), which
+# hand_pose would penalize.
+MY_HAND_HAND_POSE_JOINTS = (".*_finger[35]_joint.*",)
+# Bring the cube back to the middle of the hand (the wrist tag, see
+# MY_HAND_CUBE_CENTER_SITE, in the palm plane): exp(-d / 2 cm), 1.0 at the center, ~0.37 at 2 cm, ~0.08 at 5 cm.
+#  - cube_center: always on, small, so the cube does not drift to the edge
+#    of the palm over several turns. Kept well below orientation_progress
+#    (20) so it never pays to keep the cube still instead of turning it.
+#  - cube_center_after_turn: only in the success window (goal reached, the
+#    ~1 s before the next goal), i.e. "after the turn, re-center the cube".
+MY_HAND_CUBE_CENTER_STD_M = 0.02
+MY_HAND_CUBE_CENTER_WEIGHT = 0.5
+MY_HAND_CUBE_CENTER_AFTER_TURN_WEIGHT = 5.0  # 2.0 was too weak vs orientation_progress (run 13-27-19)
+# The "center" is the wrist tag (yellow square on the palm), the origin of the
+# roll/yaw/pitch goal axes; only the palm-plane offset counts (the tag lies on
+# the palm surface, the cube rests above it). It sits ~2.1 cm from the cube
+# spawn point (palm frame x 2.6 vs 1.0 cm, z -5.6 vs -6.9 cm).
+MY_HAND_CUBE_CENTER_SITE = ".*_wrist_tag"
+# A turn counts as successful only when the cube is ALSO back in the middle:
+# orientation within MY_HAND_SUCCESS_THRESHOLD and palm-plane distance from
+# the wrist tag below this, held for success_hold_steps.
+# Logged as Metrics/reorient_command/center_dist. None = orientation only.
+MY_HAND_SUCCESS_CENTER_THRESHOLD_M = 0.015
+# Optional loose start for training (shrinks 0.5 cm per step to the value
+# above once the active turns reach a mean 50% success). None = fixed
+# threshold from the first iteration.
+MY_HAND_SUCCESS_CENTER_THRESHOLD_START_M = 0.05
 
 
 def _add_wrist_tag(base_spec_fn: Callable[[], mujoco.MjSpec]) -> mujoco.MjSpec:
@@ -224,11 +290,20 @@ def my_hand_reorient_env_cfg(
     )
     cmd.axis_initial_unlocked = MY_HAND_AXIS_INITIAL_UNLOCKED
     cmd.axis_unlock_threshold = MY_HAND_AXIS_UNLOCK_THRESHOLD
-    cmd.axis_give_up_steps = MY_HAND_AXIS_GIVE_UP_ITERS * _STEPS_PER_ITER
+    cmd.axis_unlock_both_directions = MY_HAND_AXIS_UNLOCK_BOTH_DIRECTIONS
+    cmd.axis_give_up_steps = (
+      None
+      if MY_HAND_AXIS_GIVE_UP_ITERS is None
+      else MY_HAND_AXIS_GIVE_UP_ITERS * _STEPS_PER_ITER
+    )
     cmd.axis_give_up_rate = MY_HAND_AXIS_GIVE_UP_RATE
+    cmd.success_center_threshold_start = MY_HAND_SUCCESS_CENTER_THRESHOLD_START_M
   cmd.goal_timeout_s = MY_HAND_GOAL_TIMEOUT_S
   # Looser success window for the first successes (Wuji uses 0.2 rad).
   cmd.success_threshold = MY_HAND_SUCCESS_THRESHOLD
+  # ...and the cube must be back in the middle (see MY_HAND_SUCCESS_CENTER_*).
+  cmd.success_center_threshold = MY_HAND_SUCCESS_CENTER_THRESHOLD_M
+  cmd.success_center_normal_axis = MY_HAND_PALM_NORMAL_AXIS
   # Start the cube face-aligned too (with ~5 deg noise), otherwise a randomly
   # dropped cube settles at an arbitrary yaw and "90 deg" goals are not 90 deg.
   cfg.events["reset_object_pose"].params["orientation_mode"] = "cube_90"
@@ -246,44 +321,78 @@ def my_hand_reorient_env_cfg(
   )
   # Exploration noise is penalized as "non-smooth" motion; Wuji's -1.0 made
   # action_rate the largest negative term for this hand and discouraged moving.
-  cfg.rewards["action_rate"].weight = -1.0
+  # -0.3 = old Run 1 (reward ~1400, all six turns ~96%); Run 2 used -0.6 for
+  # smoother motion. -1.0 (run 2026-11-24_13-11-08) left roll+90 at 0%.
+  cfg.rewards["action_rate"].weight = -0.3
   # Without abduction the palm only supports the cube; rotating it needs
-  # fingertips pushing on it. Rewards up to 2 tips in contact (not a clamp).
+  # fingertips pushing on it. Rewards up to MY_HAND_TARGET_TIPS tips in
+  # contact (not a clamp).
   cfg.rewards["tip_contact"] = RewardTermCfg(
     func=mdp.TipContactReward,
     weight=1.0,
     params={
       "robot_cfg": SceneEntityCfg("robot", site_names=(".*_finger[1-5]_tip",)),
       "sensor_cfg": SceneEntityCfg("tip_object_contact"),
-      "target_tips": 2,
+      "target_tips": MY_HAND_TARGET_TIPS,
     },
   )
-  # Thumb tip on the cube (see MY_HAND_THUMB_CONTACT_WEIGHT).
-  cfg.scene.sensors = tuple(cfg.scene.sensors) + (
+  # Per-fingertip cube contact (distal link on the cube) and dense reach
+  # (tip site toward the cube surface) terms. finger number: 1 thumb,
+  # 2 index, 4 ring, 5 pinky; reach weight None = no reach term.
+  finger_terms = {
+    "thumb": (1, MY_HAND_THUMB_CONTACT_WEIGHT, MY_HAND_THUMB_REACH_WEIGHT),
+    "index": (2, MY_HAND_INDEX_CONTACT_WEIGHT, MY_HAND_INDEX_REACH_WEIGHT),
+    "ring": (4, MY_HAND_RING_CONTACT_WEIGHT, MY_HAND_RING_REACH_WEIGHT),
+    "pinky": (5, MY_HAND_PINKY_CONTACT_WEIGHT, None),
+  }
+  cfg.scene.sensors = tuple(cfg.scene.sensors) + tuple(
     ContactSensorCfg(
-      name="thumb_object_contact",
+      name=f"{name}_object_contact",
       primary=ContactMatch(
-        mode="body", pattern=".*_finger1_link4", entity="robot"
+        mode="body", pattern=f".*_finger{finger}_link4", entity="robot"
       ),
       secondary=ContactMatch(mode="body", pattern="cube", entity="object"),
       fields=("found",),
       reduce="netforce",
       num_slots=1,
-    ),
+    )
+    for name, (finger, _, _) in finger_terms.items()
   )
-  cfg.rewards["thumb_contact"] = RewardTermCfg(
-    func=mdp.sensor_contact_found,
-    weight=MY_HAND_THUMB_CONTACT_WEIGHT,
-    params={"sensor_name": "thumb_object_contact"},
+  for name, (finger, contact_weight, reach_weight) in finger_terms.items():
+    cfg.rewards[f"{name}_contact"] = RewardTermCfg(
+      func=mdp.sensor_contact_found,
+      weight=contact_weight,
+      params={"sensor_name": f"{name}_object_contact"},
+    )
+    if reach_weight is not None:
+      cfg.rewards[f"{name}_reach"] = RewardTermCfg(
+        func=mdp.site_object_proximity,
+        weight=reach_weight,
+        params={
+          "robot_cfg": SceneEntityCfg(
+            "robot", site_names=(f".*_finger{finger}_tip",)
+          ),
+          "surface_offset": MY_HAND_CUBE_EDGE_M / 2,  # cube half size
+          "std": 0.02,
+        },
+      )
+  # Cube back to the middle of the hand (see MY_HAND_CUBE_CENTER_*).
+  center_params = {
+    "palm_body": ".*_palm_link",
+    "normal_axis": MY_HAND_PALM_NORMAL_AXIS,
+    "std": MY_HAND_CUBE_CENTER_STD_M,
+    "command_name": "reorient_command",
+    "center_site": MY_HAND_CUBE_CENTER_SITE,
+  }
+  cfg.rewards["cube_center"] = RewardTermCfg(
+    func=mdp.ObjectCenterReward,
+    weight=MY_HAND_CUBE_CENTER_WEIGHT,
+    params={**center_params, "success_window_only": False},
   )
-  cfg.rewards["thumb_reach"] = RewardTermCfg(
-    func=mdp.site_object_proximity,
-    weight=MY_HAND_THUMB_REACH_WEIGHT,
-    params={
-      "robot_cfg": SceneEntityCfg("robot", site_names=(".*_finger1_tip",)),
-      "surface_offset": 0.027,  # merah_putih cube half size
-      "std": 0.02,
-    },
+  cfg.rewards["cube_center_after_turn"] = RewardTermCfg(
+    func=mdp.ObjectCenterReward,
+    weight=MY_HAND_CUBE_CENTER_AFTER_TURN_WEIGHT,
+    params={**center_params, "success_window_only": True},
   )
   # Wider thumb action range (see MY_HAND_ACTION_SCALE).
   cfg.actions["joint_pos"].action_scale = MY_HAND_ACTION_SCALE
@@ -291,14 +400,15 @@ def my_hand_reorient_env_cfg(
   # hand_pose pulls every joint toward its reset pose; for the thumb that is
   # the open pose away from the cube (CMC 2.0 would cost ~-0.5/s), so only
   # fingers 2-5 keep it.
+  # Index and ring are left out too (see MY_HAND_HAND_POSE_JOINTS).
   cfg.rewards["hand_pose"].params["asset_cfg"] = SceneEntityCfg(
-    "robot", joint_names=(".*_finger[2-5]_joint.*",)
+    "robot", joint_names=MY_HAND_HAND_POSE_JOINTS
   )
   cfg.rewards["torque"].params["normalize_by_forcerange"] = True
   cfg.rewards["torque"].weight = MY_HAND_TORQUE_WEIGHT
   cfg.scene.entities = {
     "robot": get_my_hand_rig_cfg(),
-    "object": get_inhand_object_cfg(),
+    "object": get_inhand_object_cfg(edge_m=MY_HAND_CUBE_EDGE_M),
   }
   cfg.scene.entities["robot"].init_state = EntityCfg.InitialStateCfg(
     pos=MY_HAND_ROOT_POS,
